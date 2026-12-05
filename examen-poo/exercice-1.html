@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercice 1 · Conception OO | Révision examen</title>
+  <meta name="description" content="Conception OO : réseau routier (feux, intersections, routes, véhicules, ville). Énoncé, corrigé et erreurs fréquentes.">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="../index.html">Code<span>Learn</span></a>
+      <nav class="nav-links">
+        <a href="../index.html">Accueil</a>
+        <a href="index.html">Révision examen</a>
+        <a href="quiz.html">Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="lesson-layout">
+
+    <aside class="course-nav">
+      <p class="course-nav-title">Révision examen</p>
+      <a href="index.html">📋 Vue d'ensemble</a>
+      <a href="exercice-1.html" class="active" data-progress-week="1" data-course="examen_poo">1 · Conception OO (Ex. 1)</a>
+      <a href="exercice-2.html" data-progress-week="2" data-course="examen_poo">2 · Concepts de base (Ex. 2)</a>
+      <a href="exercice-3.html" data-progress-week="3" data-course="examen_poo">3 · Déroulement (Ex. 3)</a>
+      <a href="quiz.html">🎯 Quiz &amp; examen blanc</a>
+    </aside>
+
+    <main class="lesson-content">
+      <nav class="breadcrumb"><a href="index.html">Révision examen</a> / Exercice 1</nav>
+      <h1>Exercice 1 — Conception OO (52 points)</h1>
+      <p class="lesson-intro">Simuler un réseau routier : routes, intersections avec feux de signalisation, véhicules qui y circulent. L'exercice le plus lourd de l'examen : il teste votre capacité à concevoir des classes bien encapsulées et modularisées.</p>
+
+      <div class="callout warning">
+        <span class="callout-title">⚠️ Contraintes de conception imposées (à relire avant de répondre)</span>
+        <ol>
+          <li>Corps des classes en Java : attributs et prototypes de méthodes, <strong>sans les corps</strong> (sauf demande explicite).</li>
+          <li>Les classes doivent contenir <strong>tous les membres nécessaires</strong> aux fonctionnalités souhaitées, même suggérées.</li>
+          <li>Pour chaque méthode non triviale : <strong>bref commentaire</strong> (type de retour, rôle, méthodes des autres classes utilisées).</li>
+          <li>Ne négliger <strong>ni les constructeurs, ni les droits d'accès</strong>.</li>
+          <li>Le droit <code>protected</code> ne doit <strong>pas</strong> être utilisé pour les attributs.</li>
+          <li>Conception <strong>bien modularisée</strong>.</li>
+          <li>Getters/setters <strong>uniquement si nécessaires</strong> à la simulation.</li>
+          <li>Pas de directives d'importation nécessaires.</li>
+        </ol>
+      </div>
+
+      <h2>Question 1 — Feu de signalisation et intersection (12 pts)</h2>
+      <div class="exam-block">
+        <span class="exam-label">Énoncé</span>
+        <p>Un feu (<code>TrafficLight</code>) a deux états, « vert » ou « rouge », initialisé à <strong>vert</strong>. Il doit être possible de changer son état et de savoir s'il est rouge. Une intersection est toujours le croisement de <strong>deux routes</strong> et appartient aux deux : caractérisée par deux <code>Location</code> (ex. {{roadName1,pos},{roadName2,pos}}). Chaque intersection a un feu, qu'elle fait évoluer au cours du temps.</p>
+      </div>
+      <h3>Solution attendue</h3>
+      <pre class="code"><code>class TrafficLight {
+    private Color state;                          // détail d'implémentation : privé
+
+    public enum Color { RED, GREEN, UNKNOWN };    // états explicites, extensible
+
+    public TrafficLight() { state = Color.GREEN; } // initialisé à vert (énoncé)
+
+    public boolean isRed() { ... }                 // état rouge ou pas
+    public void switchState() { ... }              // change l'état
+}
+
+class Intersection {
+    private Location[] roads = new Location[2];    // une localisation par route
+    private TrafficLight trafficLight;
+
+    public Intersection(Location onFirstRoad, Location onSecondRoad) { ... }
+
+    // Met à jour le feu selon le trafic de ses deux routes.
+    // Utilise : City.getTraffic(String), TrafficLight.switchState().
+    public void update(double dt, City city) { ... }
+
+    // true si loc est une des localisations de l'intersection ET le feu est rouge.
+    boolean hasLocationAndIsRed(Location loc) { ... }
+}</code></pre>
+      <div class="callout tip">
+        <span class="callout-title">✅ Ce que le correcteur valorise</span>
+        Un <code>enum</code> pour les états (pas de String magiques), un état initial explicite dans le constructeur, une interface limitée au besoin (<code>isRed</code>/<code>switchState</code>), et la séparation des soucis : l'intersection connaît ses localisations et son feu ; la ville délègue (<code>City.isRedAt</code> itère sur ses intersections et appelle <code>hasLocationAndIsRed</code>).
+      </div>
+      <div class="callout warning">
+        <span class="callout-title">❌ Erreurs fréquentes</span>
+        <ul>
+          <li>Donner à l'intersection la liste des véhicules (c'est le rôle des routes).</li>
+          <li>Oublier le constructeur ou l'état initial « vert ».</li>
+          <li>Exposer un setter d'état public au lieu de <code>switchState()</code>.</li>
+        </ul>
+      </div>
+
+      <h2>Question 2 — Réseau routier (34,5 pts)</h2>
+      <div class="exam-block">
+        <span class="exam-label">Énoncé (résumé des spécifications clés)</span>
+        <ul>
+          <li><strong>Road</strong> : nom + voie rapide (initialisés à la construction), ensemble de véhicules vide au départ. On peut connaître son nom et son nombre de véhicules, et y ajouter un véhicule. Elle ne doit utiliser du réseau <em>que</em> <code>addVehicle</code> et ne doit pas donner accès à ses véhicules.</li>
+          <li><strong>Vehicle</strong> : localisation courante, destination, vitesse (double), direction (Vec2d), initialisés à la construction. Arrivé si localisation courante = destination. Utilise <code>GPS.recommend</code>. Chaque TYPE de véhicule décide s'il peut utiliser la voie rapide (conditions non évaluables pour un véhicule en général). Deux types : Car et Bus.</li>
+          <li><strong>Évolution</strong> : le véhicule s'arrête au feu rouge, sinon suit le GPS ; en cas de changement de route, il quitte sa route et rejoint la nouvelle ; arrivé, il disparaît. L'intersection met à jour son feu selon le trafic. <em>Un véhicule ne doit invoquer aucune fonctionnalité modifiant d'autres composants.</em></li>
+        </ul>
+      </div>
+
+      <h3>L'idée centrale : des interfaces de « vue »</h3>
+      <p>Comment respecter « la route n'utilise que addVehicle » et « le véhicule ne modifie rien » ? En ne passant pas <code>City</code> aux composants, mais des <strong>interfaces restreintes</strong> :</p>
+      <pre class="code"><code>interface CityVehicleView {                 // vue du véhicule : LECTURE SEULE
+    boolean isRedAt(Location position);
+    boolean hasFastLane(Location position);
+}
+
+interface CityRoadView {                    // vue de la route : un seul droit
+    void addVehicle(String roadName, Vehicle vehicle);
+}
+
+class City implements CityRoadView, CityVehicleView {
+    private List&lt;Intersection&gt; intersections;
+    private List&lt;Road&gt; roads;
+
+    public void update(double dt) { ... }   // update des routes, puis des intersections
+    public void addRoad(String name, boolean fastLane) { ... }
+    public void addRoad(String name) { ... }          // surcharge : sans voie rapide
+    public void addIntersection(Location onRoad1, Location onRoad2) { ... }
+    public void addVehicle(String roadName, Vehicle vehicle) { ... }
+
+    private Road getRoadByName(String name) { ... }   // helper interne
+    public boolean isRedAt(Location position) { ... } // délègue à Intersection.hasLocationAndIsRed
+    public boolean hasFastLane(Location position) { ... } // utilise getRoadByName + Road.hasFastLane
+    public int getTraffic(String roadName) { ... }    // délègue à Road.getTraffic (pour les feux)
+}</code></pre>
+
+      <h3>Routes et véhicules</h3>
+      <pre class="code"><code>class Road {
+    private String name;
+    private boolean fastLane;
+    private List&lt;Vehicle&gt; vehicles;        // AUCUN getter sur cette liste !
+
+    public Road(String name, boolean hasFastLane) { ... }   // aucun véhicule au départ
+
+    // Fait évoluer les véhicules ; retire ceux arrivés ; transfère ceux
+    // qui changent de route. Utilise : Vehicle.update, Vehicle.hasArrived,
+    // Vehicle.getCurrentRoadName, CityRoadView.addVehicle.
+    public void update(double dt, CityRoadView city) { ... }
+
+    public int getTraffic() { ... }          // nb de véhicules — nécessaire aux feux
+    public String getRoadName() { ... }
+    public boolean hasFastLane() { ... }
+    public void addVehicle(Vehicle v) { ... }
+    public void removeVehicle(Vehicle v) { ... }
+}
+
+abstract class Vehicle {
+    private Location current;
+    private Location previous = null;
+    private Location destination;
+    private double speed;
+    private Vec2d direction;
+
+    public Vehicle(Location departure, Location destination,
+                   double speed, Vec2d direction) { ... }
+
+    public void update(double dt, CityVehicleView city) { ... }  // voir Question 3
+
+    abstract boolean isFastLaneUsable();     // spécifique à chaque type de véhicule
+
+    boolean hasArrived() { ... }             // current coïncide avec destination
+    public String getCurrentRoadName() { ... }
+    public String getPreviousRoadName() { ... }
+}
+
+class Car extends Vehicle {
+    public Car(Location departure, Location destination,
+               double speed, Vec2d direction) { super(departure, destination, speed, direction); }
+    @Override boolean isFastLaneUsable() { ... }   // algorithme propre aux voitures
+}
+
+class Bus extends Vehicle { /* idem, avec l'algorithme propre aux bus */ }</code></pre>
+      <div class="callout info">
+        <span class="callout-title">💡 Détail qui compte</span>
+        <code>Vehicle</code> contient une méthode abstraite (<code>isFastLaneUsable</code>) : elle doit donc être déclarée <code>abstract</code> (règle revue à l'exercice 2, Q2d). Et le transfert de route est fait par <strong>Road.update</strong>, jamais par le véhicule : <code>removeVehicle(vehicle)</code> puis <code>city.addVehicle(currentRoadName, vehicle)</code>.
+      </div>
+      <div class="callout warning">
+        <span class="callout-title">❌ Erreurs fréquentes (sanctionnées)</span>
+        <ul>
+          <li>Passer <code>City</code> directement à Road/Vehicle au lieu des interfaces de vue.</li>
+          <li>Laisser le véhicule appeler <code>city.addVehicle</code> ou modifier un feu.</li>
+          <li>Getter sur la liste de véhicules de Road (« elle ne doit pas donner accès à ses véhicules »).</li>
+          <li>Attributs <code>protected</code> pour partager entre Car et Bus (interdit par la contrainte 5).</li>
+          <li><code>isFastLaneUsable()</code> concrète dans Vehicle avec un comportement par défaut.</li>
+          <li>Ajouter des getters/setters « au cas où » (contrainte 7).</li>
+        </ul>
+      </div>
+
+      <h2>Question 3 — Le corps de Vehicle.update (5,5 pts)</h2>
+      <pre class="code"><code>public void update(double dt, CityVehicleView city) {
+    // 1. Feu rouge à la position courante : le véhicule s'arrête.
+    if (city.isRedAt(current)) {
+        speed = 0;
+        return;
+    }
+    // 2. Sinon : demande au GPS la nouvelle localisation. Le dernier paramètre
+    // indique si la voie rapide est utilisable : elle doit EXISTER à la position
+    // courante ET le type de véhicule doit en avoir le droit.
+    Location newLocation = GPS.recommend(current, destination, direction, speed,
+            city.hasFastLane(current) &amp;&amp; isFastLaneUsable());
+    // 3. Mise à jour des positions (previous sert à détecter les changements de route).
+    previous = current;
+    current = newLocation;
+}</code></pre>
+      <div class="callout warning">
+        <span class="callout-title">❌ Erreurs fréquentes</span>
+        <ul>
+          <li>Oublier le <code>return</code> après l'arrêt au feu rouge (le véhicule continue d'avancer).</li>
+          <li>Oublier l'une des deux conditions de la voie rapide.</li>
+          <li>Faire gérer le changement de route ou la disparition dans update (c'est le rôle de Road).</li>
+        </ul>
+      </div>
+
+      <div class="callout recap">
+        <span class="callout-title">📌 À retenir pour le jour J</span>
+        <ul>
+          <li>Lisez chaque question <strong>en entier</strong> et l'annexe avant d'écrire.</li>
+          <li>Interfaces = contrats de vue limitée (« se comporte comme », leçon 20 du cours).</li>
+          <li>Chaque composant possède ses données ; la ville délègue aux routes/intersections.</li>
+          <li>Polymorphisme pour tout ce qui « dépend du type » (isFastLaneUsable).</li>
+          <li>Commentez chaque méthode non triviale — c'est au barème.</li>
+        </ul>
+      </div>
+
+      <div class="lesson-actions">
+        <a class="btn btn-primary" href="quiz.html?quiz=e1q1">🎯 Quiz Q1</a>
+        <a class="btn btn-primary" href="quiz.html?quiz=e1q2">🎯 Quiz Q2</a>
+        <a class="btn btn-primary" href="quiz.html?quiz=e1q3">🎯 Quiz Q3</a>
+        <button class="btn btn-outline" id="mark-complete" data-course="examen_poo" data-week="1">Marquer comme terminé</button>
+      </div>
+
+      <nav class="lesson-pager">
+        <a class="pager-link disabled" href="#">← Précédent</a>
+        <a class="pager-link" href="exercice-2.html">Exercice 2 · Concepts de base →</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>CodeLearn · Site de révision de la programmation — <span data-year></span></p>
+      <p class="credits">Basé sur l'examen « Introduction à la programmation » (EPFL, J. Sam) et son corrigé officiel.</p>
+    </div>
+  </footer>
+
+  <script src="../js/site.js"></script>
+</body>
+</html>

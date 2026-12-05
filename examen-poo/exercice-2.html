@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercice 2 · Concepts de base | Révision examen</title>
+  <meta name="description" content="Bits, constructeurs et polymorphisme, méthodes par défaut, énumérations : énoncés, corrigés et pièges.">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="../index.html">Code<span>Learn</span></a>
+      <nav class="nav-links">
+        <a href="../index.html">Accueil</a>
+        <a href="index.html">Révision examen</a>
+        <a href="quiz.html">Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="lesson-layout">
+
+    <aside class="course-nav">
+      <p class="course-nav-title">Révision examen</p>
+      <a href="index.html">📋 Vue d'ensemble</a>
+      <a href="exercice-1.html" data-progress-week="1" data-course="examen_poo">1 · Conception OO (Ex. 1)</a>
+      <a href="exercice-2.html" class="active" data-progress-week="2" data-course="examen_poo">2 · Concepts de base (Ex. 2)</a>
+      <a href="exercice-3.html" data-progress-week="3" data-course="examen_poo">3 · Déroulement (Ex. 3)</a>
+      <a href="quiz.html">🎯 Quiz &amp; examen blanc</a>
+    </aside>
+
+    <main class="lesson-content">
+      <nav class="breadcrumb"><a href="index.html">Révision examen</a> / Exercice 2</nav>
+      <h1>Exercice 2 — Concepts de base (38 points)</h1>
+      <p class="lesson-intro">Quatre questions indépendantes : manipulation de bits, déroulement d'un programme avec constructeurs et polymorphisme, conflits de méthodes par défaut, énumérations.</p>
+
+      <h2>Q1 — Manipulations de bits (6 pts)</h2>
+      <div class="exam-block">
+        <span class="exam-label">Énoncé</span>
+        <pre class="code"><code>public class BitWise {
+    public static void main(String[] args) {
+        // 12 = 00000000_00000000_00000000_00001100 en binaire
+        int value = 12;
+        int newValue  = manip(value, 4);    // ligne 5
+        newValue      = manip(value, 29);   // ligne 6
+        newValue      = manip(value, 30);   // ligne 7
+    }
+    public static int manip(int value, int d) {
+        final int S = Integer.SIZE;         // 32
+        d %= S;
+        return (value &lt;&lt; d) | (value &gt;&gt; (S - d));
+    }
+}</code></pre>
+        <p>(a) Valeurs binaires de <code>newValue</code> après les lignes 5, 6, 7. (b) Que fait conceptuellement <code>manip</code> ?</p>
+      </div>
+      <h3>Corrigé</h3>
+      <div class="table-wrap">
+        <table class="styled">
+          <tr><th>Ligne</th><th>d</th><th>value &lt;&lt; d</th><th>value &gt;&gt; (32-d)</th><th>newValue (| des deux)</th></tr>
+          <tr><td>5</td><td>4</td><td>…00000000_11000000</td><td>…0 (12 &gt;&gt; 28)</td><td><code>00000000_00000000_00000000_11000000</code></td></tr>
+          <tr><td>6</td><td>29</td><td>10000000_00000000_00000000_00000000 (le bit de poids 8 sort)</td><td>…00000001 (12 &gt;&gt; 3)</td><td><code>10000000_00000000_00000000_00000001</code></td></tr>
+          <tr><td>7</td><td>30</td><td>…00000000 (les deux bits sortent)</td><td>…00000011 (12 &gt;&gt; 2)</td><td><code>00000000_00000000_00000000_00000011</code></td></tr>
+        </table>
+      </div>
+      <p><strong>(b)</strong> <code>manip</code> effectue une <strong>rotation circulaire des bits</strong> : les bits qui dépassent d'un côté réapparaissent de l'autre grâce au <code>|</code> avec le décalage complémentaire. <code>d %= S</code> garantit que <code>d</code> reste dans [0, 31] (sinon, avec d = 32, <code>S - d = 0</code> et <code>value &gt;&gt; 0</code> = value : résultat faux).</p>
+      <div class="callout warning">
+        <span class="callout-title">❌ Erreurs fréquentes</span>
+        Compter mal les positions de décalage ; croire que <code>&lt;&lt;</code> « garde » les bits quelque part (ils sont perdus) ; négliger le rôle de <code>d %= S</code>.
+      </div>
+
+      <h2>Q2 — Constructeurs &amp; polymorphisme (12 pts)</h2>
+      <div class="exam-block">
+        <span class="exam-label">Énoncé</span>
+        <pre class="code"><code>abstract class A {
+    private String a;
+    public A() { this("This object contains:"); }            // ligne 4
+    public A(String a) { this.a = a; m(); }                  // ligne 6
+    public String toString() { return a; }
+    abstract void m();
+}
+class B extends A {
+    private String b;
+    public B() { b = " a suprise!"; }                        // ligne 16
+    public B(String a, String b) { super(a); this.b = b; }   // ligne 18
+    public String toString() { return super.toString() + b; }// ligne 20
+    @Override void m() { System.out.println(toString()); }
+}
+class Pgme {
+    public static void main(String[] args) {
+        A a = new B();
+        a.m();                                               // ligne 30
+    }
+}</code></pre>
+      </div>
+      <h3>(a) Qu'affiche-t-il ?</h3>
+      <pre class="code"><code>This object contains:null
+This object contains: a suprise!</code></pre>
+      <p><strong>Déroulement :</strong> <code>new B()</code> → <code>B()</code> → <code>super()</code> implicite → <code>A()</code> → <code>this("This object contains:")</code> → <code>A(String)</code> qui appelle <code>m()</code>. Par <strong>résolution dynamique</strong>, c'est <code>B.m()</code> qui s'exécute alors que la partie B n'est pas encore construite : <code>toString()</code> → <code>super.toString() + b</code> avec <code>b</code> encore <code>null</code>. De retour dans <code>B()</code>, <code>b = " a suprise!"</code>. Puis <code>a.m()</code> dans main affiche la version complète.</p>
+      <div class="table-wrap">
+        <table class="styled">
+          <tr><th>Question</th><th>Réponse</th><th>Justification du corrigé</th></tr>
+          <tr><td>(b) Supprimer le <code>this.</code> ligne 6 : compile toujours ?</td><td><strong>Oui</strong></td><td><code>a = a</code> affecte le paramètre à lui-même : licite mais sans effet (l'attribut reste null → l'exécution changerait, mais la question portait sur la compilation).</td></tr>
+          <tr><td>(c) Remplacer <code>this(...)</code> ligne 4 par <code>super(...)</code> ?</td><td><strong>Non</strong></td><td>Cela appellerait un constructeur de <code>Object</code> avec une String : un tel constructeur n'existe pas.</td></tr>
+          <tr><td>(d) Supprimer <code>abstract</code> ligne 1 ?</td><td><strong>Non</strong></td><td>Une classe contenant une méthode abstraite (<code>m</code>) doit être déclarée abstraite.</td></tr>
+          <tr><td>(e) Remplacer <code>super.toString()</code> par <code>this</code> ligne 20 ?</td><td><strong>Non</strong> (exécution différente)</td><td><code>this + b</code> convertit implicitement <code>this</code> via <code>toString()</code> → <code>B.toString()</code> se ré-invoque sans condition d'arrêt : récursion infinie.</td></tr>
+        </table>
+      </div>
+      <div class="callout warning">
+        <span class="callout-title">❌ Erreurs fréquentes</span>
+        <ul>
+          <li>Confondre « compile » et « même exécution » (questions b et e).</li>
+          <li>Confondre <code>this(...)</code> (autre constructeur de la classe) et <code>super(...)</code> (super-classe).</li>
+          <li>Rater le <code>null</code> de la première ligne : c'est la conséquence directe de l'appel d'une méthode polymorphique dans un constructeur (dangereux, cf. semaine 4 du cours).</li>
+        </ul>
+      </div>
+
+      <h2>Q3 — Méthodes par défaut &amp; conflits (8 pts)</h2>
+      <div class="exam-block">
+        <span class="exam-label">Énoncé</span>
+        <pre class="code"><code>interface I1 { default String m() { return "I1"; } }
+interface I2 { default String m() { return "I2"; } }
+
+abstract class C implements I2 { }
+
+class D extends C implements I1, I2 {
+    public String f() { return m(); }
+}</code></pre>
+      </div>
+      <ul>
+        <li><strong>(a) Pourquoi ça ne compile pas ?</strong> D reçoit deux définitions par défaut en conflit pour <code>m()</code> (I1 et I2) : l'ambiguïté doit être levée par la classe (règle 4, Java 8).</li>
+        <li><strong>(b) En ajoutant <code>public String m(){ return "C"; }</code> dans C :</strong> les méthodes de <em>classes</em> ont la préséance sur les définitions par défaut des interfaces (règle 3). D hérite de la version concrète de C → conflit résolu.</li>
+        <li><strong>(c) Autre solution :</strong> donner à D sa propre définition concrète de <code>m()</code> (éventuellement en déléguant avec <code>I1.super.m()</code> ou <code>I2.super.m()</code>).</li>
+        <li><strong>(d) Si les deux interfaces déclarent <code>String m();</code> (abstraite) :</strong> ça ne compile toujours pas, mais pour une autre raison : C, abstraite, n'est pas obligée d'implémenter m() ; D, concrète, doit le faire → erreur « D n'est pas abstraite mais contient une méthode abstraite m() ».</li>
+      </ul>
+      <div class="callout warning">
+        <span class="callout-title">❌ Erreurs fréquentes</span>
+        Croire qu'une classe abstraite doit implémenter les méthodes abstraites de ses interfaces (non) ; oublier que le conflit entre deux méthodes par défaut incombe à la classe concrète ; confondre les règles 3 et 4.
+      </div>
+
+      <h2>Q4 — Énumérations (12 pts)</h2>
+      <div class="exam-block">
+        <span class="exam-label">Énoncé</span>
+        <pre class="code"><code>enum Taste {
+    SALTY("Dishes"), SWEET("Desserts"), SOUR("Desserts");
+    String recommandation;
+}
+// main : pour chaque taste de Taste.values() :
+//   println(taste); println(taste.opposite()); println("---");</code></pre>
+        <p>1. Assertions vraies ? 2. Ajouter 3 méthodes pour obtenir l'affichage attendu.</p>
+      </div>
+      <h3>1. Assertions</h3>
+      <div class="table-wrap">
+        <table class="styled">
+          <tr><th>Assertion</th><th>Vrai / Faux</th><th>Corrigé</th></tr>
+          <tr><td>Taste est un type</td><td><strong>Vrai</strong></td><td>—</td></tr>
+          <tr><td>SALTY est un objet</td><td><strong>Vrai</strong></td><td>C'est une instance de Taste.</td></tr>
+          <tr><td>SALTY est une instance de Taste</td><td><strong>Vrai</strong></td><td>—</td></tr>
+          <tr><td>SALTY est un entier</td><td><strong>Faux</strong></td><td>Objet de type Taste : il a une position entière dans l'enum, mais n'est pas un entier.</td></tr>
+          <tr><td>SALTY.ordinal() retourne le nombre de valeurs de Taste</td><td><strong>Faux</strong></td><td>ordinal() retourne la position ; le nombre de valeurs = <code>Taste.values().length</code>.</td></tr>
+        </table>
+      </div>
+      <h3>2. Les trois méthodes à ajouter</h3>
+      <pre class="code"><code>// Méthode 1 : constructeur (les constantes passent un argument)
+Taste(String recommandation) {
+    this.recommandation = recommandation;
+}
+
+// Méthode 2 : toString() — super.toString() = nom de la constante
+@Override
+public String toString() {
+    return super.toString() + " is recommanded for " + recommandation;
+}
+
+// Méthode 3 : opposite() — switch sur this, autorisé dans une enum
+public Taste opposite() {
+    switch (this) {
+        case SWEET: return SALTY;
+        default:    return SWEET;   // SALTY et SOUR renvoient SWEET
+    }
+}</code></pre>
+      <p>Affichage obtenu : <code>SALTY is recommanded for Dishes</code> / <code>SWEET is recommanded for Desserts</code> / --- / <code>SWEET is recommanded for Dishes</code> / <code>SALTY is recommanded for Dishes</code> / --- / <code>SOUR is recommanded for Desserts</code> / <code>SWEET is recommanded for Desserts</code>.</p>
+      <div class="callout warning">
+        <span class="callout-title">❌ Erreurs fréquentes</span>
+        Écrire une chaîne codée en dur dans toString() (il faut un code valable pour les 3 constantes) ; oublier le constructeur alors que les constantes passent un argument ; se tromper dans les correspondances de opposite() en relisant mal l'affichage attendu.
+      </div>
+
+      <div class="callout recap">
+        <span class="callout-title">📌 À retenir</span>
+        <ul>
+          <li>Répondez précisément à la question posée (compile ≠ même exécution).</li>
+          <li>Justifiez brièvement : le corrigé attribue les points aux justifications.</li>
+          <li>Maîtrisez les 4 règles Java 8 des méthodes par défaut et la syntaxe <code>Interface.super.m()</code>.</li>
+          <li>Enum : type + objets, constructeur implicite, <code>values()</code>, <code>ordinal()</code>, switch sur <code>this</code>.</li>
+        </ul>
+      </div>
+
+      <div class="lesson-actions">
+        <a class="btn btn-primary" href="quiz.html?quiz=e2q1">🎯 Quiz Q1</a>
+        <a class="btn btn-primary" href="quiz.html?quiz=e2q2">🎯 Quiz Q2</a>
+        <a class="btn btn-primary" href="quiz.html?quiz=e2q3">🎯 Quiz Q3</a>
+        <a class="btn btn-primary" href="quiz.html?quiz=e2q4">🎯 Quiz Q4</a>
+        <button class="btn btn-outline" id="mark-complete" data-course="examen_poo" data-week="2">Marquer comme terminé</button>
+      </div>
+
+      <nav class="lesson-pager">
+        <a class="pager-link" href="exercice-1.html">← Exercice 1 · Conception OO</a>
+        <a class="pager-link" href="exercice-3.html">Exercice 3 · Déroulement →</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>CodeLearn · Site de révision de la programmation — <span data-year></span></p>
+      <p class="credits">Basé sur l'examen « Introduction à la programmation » (EPFL, J. Sam) et son corrigé officiel.</p>
+    </div>
+  </footer>
+
+  <script src="../js/site.js"></script>
+</body>
+</html>

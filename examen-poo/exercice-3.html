@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercice 3 · Déroulement de programme | Révision examen</title>
+  <meta name="description" content="Prédire l'affichage d'un programme polymorphique : surcharge statique vs redéfinition dynamique.">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="../index.html">Code<span>Learn</span></a>
+      <nav class="nav-links">
+        <a href="../index.html">Accueil</a>
+        <a href="index.html">Révision examen</a>
+        <a href="quiz.html">Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="lesson-layout">
+
+    <aside class="course-nav">
+      <p class="course-nav-title">Révision examen</p>
+      <a href="index.html">📋 Vue d'ensemble</a>
+      <a href="exercice-1.html" data-progress-week="1" data-course="examen_poo">1 · Conception OO (Ex. 1)</a>
+      <a href="exercice-2.html" data-progress-week="2" data-course="examen_poo">2 · Concepts de base (Ex. 2)</a>
+      <a href="exercice-3.html" class="active" data-progress-week="3" data-course="examen_poo">3 · Déroulement (Ex. 3)</a>
+      <a href="quiz.html">🎯 Quiz &amp; examen blanc</a>
+    </aside>
+
+    <main class="lesson-content">
+      <nav class="breadcrumb"><a href="index.html">Révision examen</a> / Exercice 3</nav>
+      <h1>Exercice 3 — Déroulement de programme (10 points)</h1>
+      <p class="lesson-intro">Le programme suivant s'exécute sans erreur. Qu'affiche-t-il ? Barème : 3 points par ligne d'affichage correcte + points de justification. On peut obtenir presque tous les points avec des explications complètes, même sans l'affichage exact — soignez le raisonnement.</p>
+
+      <div class="exam-block">
+        <span class="exam-label">Énoncé (programme)</span>
+        <pre class="code"><code>abstract class FS implements Inspectable {
+    protected String name;
+    public FS(String name) { this.name = name; }
+    protected String getName() { return name; }
+
+    @Override
+    public String a(Inspector inspector) { return inspector.check(this); }
+
+    @Override
+    public String toString() { return getName(); }
+}
+
+interface Inspector {
+    default String check(FS s) { return "Checking Eatery" + s; }
+    default String check(TS s) { return "Checking South" + s; }
+    default String check(BS s) { return "Checking West" + s; }
+    default String check(PS s) { return "Checking Roma" + s; }
+}
+
+interface Inspectable { String a(Inspector i); }
+
+class TS extends FS {
+    public TS(String name) {
+        super(name);
+        name = "The taco paradise";        // sans this. : modifie le PARAMÈTRE !
+    }
+    @Override public String a(Inspector i) { return i.check(this); }
+    @Override protected String getName() { return "Don Quixote"; }
+}
+
+class BS extends FS {
+    public BS(String name) { super(name); }
+}
+
+class PS extends FS {
+    public PS(String name) {
+        super(name);
+        this.name = "The pizza paradise";  // avec this. : modifie l'ATTRIBUT
+    }
+    @Override public String a(Inspector i) { return i.check(this); }
+}
+
+class Festival implements Inspector {
+    private ArrayList&lt;FS&gt; fs = new ArrayList&lt;&gt;();
+    public void register(FS s) { fs.add(s); }
+
+    public void conduct() {
+        for (FS s : fs) { System.out.println(s.a(this)); }
+    }
+
+    @Override public String check(TS s) { return s + "- Checking tortilla freshness"; }
+    @Override public String check(BS s) { return s + "- Checking grill temperature"; }
+    @Override public String check(PS s) { return s + "- Checking dough"; }
+}
+
+public class Deroulement {
+    public static void main(String[] args) {
+        Festival f = new Festival();
+        f.register(new TS("El Mariachi"));
+        f.register(new BS("Big Bob's"));
+        f.register(new PS("Pizza Uno"));
+        f.conduct();
+    }
+}</code></pre>
+      </div>
+
+      <h2>Affichage attendu (corrigé)</h2>
+      <pre class="code"><code>Don Quixote- Checking tortilla freshness
+Checking Eatery Big Bob's
+The pizza paradise- Checking dough</code></pre>
+
+      <h2>Raisonnement pas à pas</h2>
+      <p><code>conduct()</code> parcourt les éléments enregistrés et affiche <code>s.a(this)</code> pour chacun (<code>this</code> = le Festival, qui est un Inspector).</p>
+
+      <h3>1. TS « El Mariachi »</h3>
+      <ul>
+        <li>Constructeur : <code>super(name)</code> stocke « El Mariachi » dans l'attribut ; <code>name = "The taco paradise"</code> modifie seulement le <strong>paramètre local</strong> (pas de <code>this.</code>), l'attribut ne change pas.</li>
+        <li><code>TS.a()</code> (redéfinie) appelle <code>i.check(this)</code>. L'appel est compilé dans TS : type statique de <code>this</code> = <strong>TS</strong> → la <em>surcharge</em> choisie est <code>check(TS)</code>.</li>
+        <li>Festival <strong>redéfinit</strong> <code>check(TS)</code> → <code>s + "- Checking tortilla freshness"</code>.</li>
+        <li><code>s</code> déclenche <code>toString()</code> (FS) → <code>getName()</code> : appel polymorphique → version de TS → <strong>« Don Quixote »</strong>.</li>
+      </ul>
+
+      <h3>2. BS « Big Bob's » — LE piège</h3>
+      <ul>
+        <li>Constructeur : attribut <code>name</code> = « Big Bob's ».</li>
+        <li>BS ne redéfinit <strong>pas</strong> <code>a()</code> : c'est <code>FS.a()</code> qui s'exécute. Dans le corps de FS.a(), le type statique de <code>this</code> est <strong>FS</strong> → la surcharge choisie <em>à la compilation</em> est <code>check(FS)</code> !</li>
+        <li>Festival ne redéfinit pas <code>check(FS)</code> → définition par défaut de l'interface : <code>"Checking Eatery" + s</code>.</li>
+        <li><code>toString()</code> → <code>getName()</code> (non redéfinie dans BS) → « Big Bob's ».</li>
+      </ul>
+      <div class="callout warning">
+        <span class="callout-title">⚠️ Le piège central : surcharge STATIQUE, redéfinition DYNAMIQUE</span>
+        Le choix entre <code>check(FS)</code>, <code>check(TS)</code>, <code>check(BS)</code>… est une <strong>surcharge</strong> : il se fait à la compilation selon le <em>type statique</em> de l'argument. Pour BS, l'appel passe par FS.a() où <code>this</code> est déclaré FS → <code>check(FS)</code>, même si l'objet réel est un BS. Pour TS et PS, <code>a()</code> est redéfinie dans la sous-classe : leur <code>i.check(this)</code> est compilé avec le type statique TS/PS → <code>check(TS)</code>/<code>check(PS)</code>, puis les redéfinitions de Festival s'appliquent (résolution dynamique).
+      </div>
+
+      <h3>3. PS « Pizza Uno »</h3>
+      <ul>
+        <li>Constructeur : <code>super(name)</code> puis <code>this.name = "The pizza paradise"</code> — ici <code>this.</code> est présent, l'<strong>attribut</strong> est bien modifié.</li>
+        <li><code>PS.a()</code> (redéfinie) → <code>i.check(this)</code> avec type statique PS → <code>check(PS)</code> → version de Festival : <code>s + "- Checking dough"</code>.</li>
+        <li><code>toString()</code> → <code>getName()</code> (FS, non redéfinie) → « The pizza paradise ».</li>
+      </ul>
+
+      <div class="callout recap">
+        <span class="callout-title">📌 Grille de lecture pour tout exercice de déroulement</span>
+        <ul>
+          <li>Repérez qui redéfinit quoi (<code>a()</code>, <code>getName()</code>, <code>check(...)</code>).</li>
+          <li>Pour chaque appel surchargé : type <strong>statique</strong> de l'argument → choix de la signature à la compilation.</li>
+          <li>Ensuite : qui <strong>redéfinit</strong> cette signature ? (type réel à l'exécution).</li>
+          <li>Traquez les <code>this.</code> absents/présents dans les constructeurs (masquage paramètre/attribut).</li>
+          <li>Rédigez la justification ligne par ligne : c'est elle qui rapporte les points.</li>
+        </ul>
+      </div>
+
+      <div class="lesson-actions">
+        <a class="btn btn-primary" href="quiz.html?quiz=e3">🎯 Tester mes connaissances</a>
+        <button class="btn btn-outline" id="mark-complete" data-course="examen_poo" data-week="3">Marquer comme terminé</button>
+      </div>
+
+      <nav class="lesson-pager">
+        <a class="pager-link" href="exercice-2.html">← Exercice 2 · Concepts de base</a>
+        <a class="pager-link" href="quiz.html?quiz=final-examen">🎓 Examen blanc →</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>CodeLearn · Site de révision de la programmation — <span data-year></span></p>
+      <p class="credits">Basé sur l'examen « Introduction à la programmation » (EPFL, J. Sam) et son corrigé officiel.</p>
+    </div>
+  </footer>
+
+  <script src="../js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Révision examen · POO | CodeLearn</title>
+  <meta name="description" content="Révision basée sur l'examen « Introduction à la programmation » (EPFL) et son corrigé : conception OO, concepts de base, déroulement de programme.">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="../index.html">Code<span>Learn</span></a>
+      <nav class="nav-links">
+        <a href="../index.html">Accueil</a>
+        <a href="index.html">Révision examen</a>
+        <a href="quiz.html">Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="course-hero">
+    <div class="container">
+      <h1>📝 Révision examen — Introduction à la programmation</h1>
+      <p>Une zone de révision construite à partir de l'examen semestriel EPFL (CS-107, 13 décembre 2025) et de son corrigé officiel : énoncés, solutions attendues, pièges et erreurs fréquentes, quiz d'entraînement par question d'examen.</p>
+      <div class="course-meta">
+        <span>⏱️ Examen : 3 heures</span>
+        <span>3 exercices + projet</span>
+        <span>🎯 8 quiz + examen blanc (40 questions)</span>
+      </div>
+      <div class="progress-wrap" data-course="examen_poo" data-total="3" data-unit="sections terminées">
+        <span class="progress-label" id="course-progress-label">0 / 3 sections terminées</span>
+        <div class="progress-track"><div class="progress-fill" id="course-progress-bar" style="width:0%"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+
+      <div class="callout info" style="max-width:900px;margin:0 auto 34px;">
+        <span class="callout-title">ℹ️ Structure de l'examen</span>
+        <ul>
+          <li><strong>Projet (10 pts)</strong> — questions spécifiques au projet du cours (non traitées ici : révisez avec vos supports de projet).</li>
+          <li><strong>Exercice 1 — Conception OO (52 pts)</strong> : simulation d'un réseau routier (feux, intersections, routes, véhicules, ville).</li>
+          <li><strong>Exercice 2 — Concepts de base (38 pts)</strong> : bits, constructeurs/polymorphisme, interfaces Java 8, énumérations.</li>
+          <li><strong>Exercice 3 — Déroulement de programme (10 pts)</strong> : prédire l'affichage d'un programme polymorphique.</li>
+        </ul>
+      </div>
+
+      <div class="week-list" style="max-width:900px;margin:0 auto;">
+
+        <div class="week-item">
+          <div class="week-num">1</div>
+          <div class="week-body">
+            <h3 class="week-title">Exercice 1 — Conception OO (52 pts)</h3>
+            <p class="week-lessons">TrafficLight · Intersection · Road · Vehicle / Car / Bus · City · interfaces CityVehicleView &amp; CityRoadView · corps de Vehicle.update()</p>
+            <div class="week-actions">
+              <a class="btn btn-primary" href="exercice-1.html">📖 Énoncé &amp; corrigé commenté</a>
+              <a class="btn btn-outline" href="quiz.html?quiz=e1q1">🎯 Quiz Q1</a>
+              <a class="btn btn-outline" href="quiz.html?quiz=e1q2">🎯 Quiz Q2</a>
+              <a class="btn btn-outline" href="quiz.html?quiz=e1q3">🎯 Quiz Q3</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="week-item">
+          <div class="week-num">2</div>
+          <div class="week-body">
+            <h3 class="week-title">Exercice 2 — Concepts de base (38 pts)</h3>
+            <p class="week-lessons">Q1 : manipulations de bits · Q2 : constructeurs &amp; polymorphisme (déroulement) · Q3 : méthodes par défaut &amp; conflits d'interfaces · Q4 : énumérations</p>
+            <div class="week-actions">
+              <a class="btn btn-primary" href="exercice-2.html">📖 Énoncé &amp; corrigé commenté</a>
+              <a class="btn btn-outline" href="quiz.html?quiz=e2q1">🎯 Quiz Q1</a>
+              <a class="btn btn-outline" href="quiz.html?quiz=e2q2">🎯 Quiz Q2</a>
+              <a class="btn btn-outline" href="quiz.html?quiz=e2q3">🎯 Quiz Q3</a>
+              <a class="btn btn-outline" href="quiz.html?quiz=e2q4">🎯 Quiz Q4</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="week-item">
+          <div class="week-num">3</div>
+          <div class="week-body">
+            <h3 class="week-title">Exercice 3 — Déroulement de programme (10 pts)</h3>
+            <p class="week-lessons">Programme Festival / FS / Inspector · surcharge statique vs redéfinition dynamique · masquage de paramètres · affichage attendu</p>
+            <div class="week-actions">
+              <a class="btn btn-primary" href="exercice-3.html">📖 Énoncé &amp; corrigé commenté</a>
+              <a class="btn btn-outline" href="quiz.html?quiz=e3">🎯 Quiz</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div style="text-align:center; margin-top:40px;">
+        <a class="btn btn-primary" href="quiz.html?quiz=final-examen">🎓 Passer l'examen blanc (40 questions)</a>
+      </div>
+
+      <div class="callout tip" style="max-width:900px;margin:34px auto 0;">
+        <span class="callout-title">✅ Réflexes attendus par le correcteur</span>
+        <ul>
+          <li>Respecter les <strong>contraintes de conception</strong> de l'énoncé (pas de <code>protected</code> sur les attributs, getters/setter uniquement si nécessaires, modularisation).</li>
+          <li>Commenter brièvement chaque méthode non triviale (rôle, type de retour, méthodes des autres classes utilisées).</li>
+          <li>Ne négliger <strong>ni les constructeurs ni les droits d'accès</strong> ; utiliser <code>@Override</code> (bonus au barème).</li>
+          <li>Une description adéquate en français peut être acceptée à la place d'un code répétitif (ex. « les autres getters se codent de façon analogue »).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>CodeLearn · Site de révision de la programmation — <span data-year></span></p>
+      <p class="credits">Basé sur l'examen « Introduction à la programmation » (EPFL, J. Sam) et son corrigé officiel.</p>
+    </div>
+  </footer>
+
+  <script src="../js/site.js"></script>
+</body>
+</html>

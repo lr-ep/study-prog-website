@@ -291,3 +291,15 @@ details.quick-check p { margin-top: 10px; }
   .hero { padding: 56px 0; }
   .hero-stats { gap: 22px; }
 }
+
+/* ---------- Blocs d'énoncé (zone révision examen) ---------- */
+.exam-block {
+  background: var(--light); border: 1px solid var(--border);
+  border-radius: 10px; padding: 18px 20px; margin: 16px 0; font-size: .95rem;
+}
+.exam-block .exam-label {
+  display: inline-block; font-size: .72rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: .6px;
+  color: var(--primary-dark); background: var(--primary-light);
+  padding: 3px 10px; border-radius: 99px; margin-bottom: 8px;
+}

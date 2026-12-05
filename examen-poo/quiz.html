@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz · Révision examen | CodeLearn</title>
+  <meta name="description" content="Quiz par question d'examen et examen blanc de 40 questions : correction immédiate avec la réponse attendue et l'erreur classique.">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="../index.html">Code<span>Learn</span></a>
+      <nav class="nav-links">
+        <a href="../index.html">Accueil</a>
+        <a href="index.html">Révision examen</a>
+        <a href="quiz.html">Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="lesson-layout">
+
+    <aside class="course-nav">
+      <p class="course-nav-title">Révision examen</p>
+      <a href="index.html">📋 Vue d'ensemble</a>
+      <a href="exercice-1.html" data-progress-week="1" data-course="examen_poo">1 · Conception OO (Ex. 1)</a>
+      <a href="exercice-2.html" data-progress-week="2" data-course="examen_poo">2 · Concepts de base (Ex. 2)</a>
+      <a href="exercice-3.html" data-progress-week="3" data-course="examen_poo">3 · Déroulement (Ex. 3)</a>
+      <a href="quiz.html" class="active">🎯 Quiz &amp; examen blanc</a>
+    </aside>
+
+    <main class="lesson-content">
+      <nav class="breadcrumb"><a href="index.html">Révision examen</a> / Quiz</nav>
+      <h1>🎯 Quiz — Révision examen</h1>
+      <p class="lesson-intro">Un quiz par question d'examen, plus un examen blanc de 40 questions. Chaque correction indique la <strong>réponse attendue</strong> et l'<strong>erreur classique</strong> détectée par la question. Vos meilleurs scores sont conservés.</p>
+      <div id="quiz-app">
+        <p>Chargement des quiz… (JavaScript requis)</p>
+      </div>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>CodeLearn · Site de révision de la programmation — <span data-year></span></p>
+      <p class="credits">Basé sur l'examen « Introduction à la programmation » (EPFL, J. Sam) et son corrigé officiel.</p>
+    </div>
+  </footer>
+
+  <script src="../js/quiz-engine.js"></script>
+  <script src="../js/quizzes/examen-poo.js"></script>
+  <script src="../js/site.js"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var id = params.get("quiz");
+      var quiz = null;
+      for (var i = 0; i < EXAMEN_POO_QUIZZES.length; i++) {
+        if (EXAMEN_POO_QUIZZES[i].id === id) { quiz = EXAMEN_POO_QUIZZES[i]; break; }
+      }
+      if (quiz) {
+        CodeLearnQuiz.startQuiz("quiz-app", quiz, EXAMEN_POO_QUIZZES);
+      } else {
+        CodeLearnQuiz.renderMenu("quiz-app", EXAMEN_POO_QUIZZES);
+      }
+    })();
+  </script>
+</body>
+</html>
