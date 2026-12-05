@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semaine 1 · Bases de la POO | CodeLearn</title>
+  <meta name="description" content="Encapsulation, abstraction, classes, objets, attributs, méthodes, public et private.">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="../index.html">Code<span>Learn</span></a>
+      <nav class="nav-links">
+        <a href="../index.html">Accueil</a>
+        <a href="index.html">POO Java</a>
+        <a href="quiz.html">Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="lesson-layout">
+
+    <aside class="course-nav">
+      <p class="course-nav-title">POO en Java</p>
+      <a href="index.html">📋 Vue d'ensemble</a>
+      <a href="semaine-1.html" class="active" data-progress-week="1">1 · Bases de la POO</a>
+      <a href="semaine-2.html" data-progress-week="2">2 · Constructeurs</a>
+      <a href="semaine-3.html" data-progress-week="3">3 · Héritage</a>
+      <a href="semaine-4.html" data-progress-week="4">4 · Polymorphisme</a>
+      <a href="semaine-5.html" data-progress-week="5">5 · Static &amp; interfaces</a>
+      <a href="semaine-6.html" data-progress-week="6">6 · Exceptions</a>
+      <a href="semaine-7.html" data-progress-week="7">7 · Étude de cas</a>
+      <a href="quiz.html">🎯 Quiz &amp; examen</a>
+    </aside>
+
+    <main class="lesson-content">
+      <nav class="breadcrumb"><a href="index.html">POO Java</a> / Semaine 1</nav>
+      <h1>Semaine 1 — Bases de la POO</h1>
+      <p class="lesson-intro">Découvrez pourquoi la programmation orientée objet existe, ses deux premiers piliers (encapsulation et abstraction) et leur traduction concrète en Java : classes, objets, attributs, méthodes et droits d'accès.</p>
+
+      <h2>1. Programmation procédurale vs orientée objet</h2>
+      <p>En <strong>programmation procédurale</strong> (impérative), les données et les traitements sont séparés. Pour calculer la surface d'un rectangle, on déclarerait deux variables <code>largeur</code> et <code>hauteur</code>, puis une fonction <code>surface(largeur, hauteur)</code>. Aucun lien sémantique n'unit ces entités : rien ne dit que largeur et hauteur sont les attributs d'un même rectangle.</p>
+      <p>La <strong>programmation orientée objet</strong> regroupe au contraire les données et les traitements qui les exploitent en une seule entité : l'objet. On obtient un programme plus lisible, plus cohérent, plus robuste et plus modulaire.</p>
+      <div class="callout info">
+        <span class="callout-title">💡 Les quatre concepts centraux de la POO</span>
+        L'<strong>encapsulation</strong>, l'<strong>abstraction</strong>, l'<strong>héritage</strong> et le <strong>polymorphisme</strong>. Les deux premiers sont au programme de cette semaine.
+      </div>
+
+      <h2>2. Encapsulation et abstraction</h2>
+      <p><strong>L'encapsulation</strong> consiste à regrouper dans une même entité des données (les <em>attributs</em>) et des traitements (les <em>méthodes</em>). Le tout est défini au sein d'une <strong>classe</strong>, qui constitue un nouveau type de données : une variable de ce type est appelée <em>instance</em>.</p>
+      <p><strong>L'abstraction</strong> identifie les caractéristiques et mécanismes communs à plusieurs entités, afin d'en donner une description générique. Si plusieurs rectangles sont utilisés, tous partagent une largeur, une hauteur et un calcul de surface : plutôt que de tout déclarer séparément (fastidieux et source d'erreurs), on décrit une fois pour toutes le concept de Rectangle.</p>
+      <p>Encapsuler et abstraire, c'est aussi <strong>dissimuler les détails d'implémentation</strong>. Il y a deux niveaux de perception d'un objet :</p>
+      <ul>
+        <li>le <strong>niveau externe</strong> (utilisateur) : il n'utilise que l'<em>interface</em> de l'objet, quelques méthodes bien choisies — pas besoin de savoir comment un moteur fonctionne pour conduire une voiture ;</li>
+        <li>le <strong>niveau interne</strong> (concepteur) : il gère les détails d'implémentation, comme la façon de calculer la surface.</li>
+      </ul>
+      <div class="callout tip">
+        <span class="callout-title">✅ Règle d'or</span>
+        Les attributs sont des détails d'implémentation : ils restent inaccessibles depuis l'extérieur. L'interface d'utilisation se limite à quelques méthodes bien choisies. Toute modification interne devient invisible pour l'utilisateur.
+      </div>
+
+      <h2>3. Classes, objets, attributs et méthodes en Java</h2>
+      <h3>Déclarer une classe et une instance</h3>
+      <pre class="code"><code>class Rectangle { ... }          // nouveau type de données
+Rectangle rect1;                 // déclaration d'une instance</code></pre>
+      <p>Comme pour les tableaux, <code>rect1</code> contient une <strong>référence</strong> vers l'objet en mémoire. On peut déclarer plusieurs classes dans un même fichier, ou une classe par fichier.</p>
+
+      <h3>Attributs et initialisation</h3>
+      <pre class="code"><code>class Rectangle {
+    double largeur;
+    double hauteur;
+}
+
+// Accès à un attribut :
+rect1.hauteur
+
+// Initialisation avec new :
+Rectangle rect1 = new Rectangle();</code></pre>
+      <p><code>new</code> crée l'instance et initialise les attributs aux valeurs par défaut :</p>
+      <div class="table-wrap">
+        <table class="styled">
+          <tr><th>Type</th><th>Valeur par défaut</th></tr>
+          <tr><td>Entiers (int…)</td><td>0</td></tr>
+          <tr><td>Doubles</td><td>0.0</td></tr>
+          <tr><td>Booléens</td><td>false</td></tr>
+          <tr><td>Objets</td><td>null</td></tr>
+        </table>
+      </div>
+
+      <h3>Méthodes</h3>
+      <p>Une méthode est une fonction déclarée dans une classe : <code>type_retour nomMéthode(paramètres) { corps }</code>. Chaque méthode a accès aux attributs de sa classe (<em>portée de classe</em>) : ils ne doivent donc pas être passés en arguments.</p>
+      <pre class="code"><code>public class Rectangle {
+    private double largeur;
+    private double hauteur;
+
+    public double surface() {          // utilise directement les attributs
+        return largeur * hauteur;
+    }
+}
+
+// Appel :
+double s = rect1.surface();</code></pre>
+
+      <h2>4. public et private</h2>
+      <p>Ces mots-clés séparent l'interface d'utilisation des détails d'implémentation :</p>
+      <ul>
+        <li><code>private</code> : l'élément est <strong>inaccessible depuis l'extérieur</strong> de la classe. C'est là qu'on déclare les attributs et les méthodes internes. Tout accès depuis l'extérieur produit une erreur de compilation ;</li>
+        <li><code>public</code> : l'élément appartient à l'<strong>interface d'utilisation</strong>, visible et utilisable depuis l'extérieur ;</li>
+        <li>sans spécification : droit d'accès <em>par défaut</em> (visible dans le même paquetage), rarement utilisé — il faut expliciter les droits.</li>
+      </ul>
+      <div class="table-wrap">
+        <table class="styled">
+          <tr><th>Modificateur</th><th>Classe</th><th>Paquetage</th><th>Sous-classes</th><th>Partout</th></tr>
+          <tr><td><code>public</code></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+          <tr><td><code>protected</code> (vu en semaine 3)</td><td>✓</td><td>✓</td><td>✓</td><td>✗</td></tr>
+          <tr><td>défaut (aucun)</td><td>✓</td><td>✓</td><td>✗</td><td>✗</td></tr>
+          <tr><td><code>private</code></td><td>✓</td><td>✗</td><td>✗</td><td>✗</td></tr>
+        </table>
+      </div>
+
+      <h3>Accesseurs et manipulateurs</h3>
+      <p>Les attributs étant privés, on propose parfois des méthodes publiques pour interagir avec eux :</p>
+      <ul>
+        <li>les <strong>accesseurs</strong> (getters) retournent la valeur d'un attribut : <code>getHauteur()</code> ;</li>
+        <li>les <strong>manipulateurs</strong> (setters) modifient la valeur d'un attribut : <code>setHauteur(double h)</code>.</li>
+      </ul>
+      <pre class="code"><code>public void setHauteur(double h) {
+    if (h &gt; 0) hauteur = h;    // le concepteur garantit l'intégrité des données
+}</code></pre>
+      <p>Le concepteur choisit avec soin quels attributs exposer : cela protège le programme des erreurs de manipulation et permet de changer librement la représentation interne.</p>
+
+      <h3>Masquage et référence this</h3>
+      <p>Quand un paramètre porte le même nom qu'un attribut, il le <em>masque</em>. La référence <code>this</code> désigne l'instance courante et lève l'ambiguïté :</p>
+      <pre class="code"><code>public void setHauteur(double hauteur) {
+    this.hauteur = hauteur;    // this.hauteur = l'attribut, hauteur = le paramètre
+}</code></pre>
+
+      <h3>Objets en mémoire</h3>
+      <p>Les objets sont manipulés via des <strong>références</strong>. La constante <code>null</code> indique qu'une variable ne référence aucun objet — pensez à tester avant utilisation :</p>
+      <pre class="code"><code>if (nomVariable != null) { ... }</code></pre>
+      <div class="callout warning">
+        <span class="callout-title">⚠️ Attention</span>
+        Comparer deux objets avec <code>==</code> compare leurs <strong>références</strong>, pas leur contenu. Il en va de même pour l'affectation et l'affichage. La comparaison de contenu se fait avec la méthode <code>equals()</code> (semaine 2).
+      </div>
+
+      <h2>5. Étude de cas : le jeu de Morpion</h2>
+      <h3>❌ Mauvaise encapsulation</h3>
+      <p>Une classe <code>JeuMorpion</code> exposant <code>getGrille()</code> (le tableau interne) oblige l'utilisateur à écrire :</p>
+      <pre class="code"><code>jeu.getGrille()[0] = 1;    // cryptique : 0 = vide, 1 = rond, 2 = croix…</code></pre>
+      <p>Problèmes : l'utilisateur doit connaître la représentation interne ; rien n'empêche d'écrire <code>37</code> dans une case ; l'utilisateur peut tricher ; et si le concepteur passe à un tableau 2D, tout le code utilisateur casse.</p>
+      <h3>✅ Bonne encapsulation</h3>
+      <pre class="code"><code>JeuMorpion jeu = new JeuMorpion();
+jeu.initialise();
+boolean valide = jeu.placerRond(0, 0);</code></pre>
+      <p>Avantages : la seule convention à connaître est la numérotation des lignes/colonnes ; impossible d'insérer une valeur invalide ; une méthode privée <code>placerCoup</code> vérifie que la case est libre ; le code est compréhensible et robuste face aux changements internes. C'est la <strong>séparation des soucis</strong>.</p>
+
+      <details class="quick-check">
+        <summary>❓ Question rapide : pourquoi les attributs sont-ils presque toujours déclarés private ?</summary>
+        <p>Parce que ce sont des détails d'implémentation : les garder privés permet de contrôler les valeurs (intégrité des données), d'empêcher les manipulations erronées ou la triche, et de pouvoir changer librement la représentation interne sans impact pour l'utilisateur.</p>
+      </details>
+
+      <div class="callout recap">
+        <span class="callout-title">📌 À retenir</span>
+        <ul>
+          <li>La POO regroupe données (attributs) et traitements (méthodes) au sein de classes.</li>
+          <li>Encapsulation + abstraction = interface publique restreinte, détails d'implémentation cachés.</li>
+          <li>En Java : <code>class</code>, <code>new</code>, accès par <code>instance.membre</code>, portée de classe pour les attributs.</li>
+          <li><code>private</code> pour les attributs, <code>public</code> pour l'interface ; getters/setteurs choisis avec soin.</li>
+          <li><code>this</code> lève le masquage ; les objets sont des références ; <code>==</code> compare les références.</li>
+        </ul>
+      </div>
+
+      <div class="lesson-actions">
+        <a class="btn btn-primary" href="quiz.html?quiz=s1">🎯 Tester mes connaissances</a>
+        <button class="btn btn-outline" id="mark-complete" data-week="1">Marquer comme terminé</button>
+      </div>
+
+      <nav class="lesson-pager">
+        <a class="pager-link disabled" href="#">← Précédent</a>
+        <a class="pager-link" href="semaine-2.html">Semaine 2 · Constructeurs →</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>CodeLearn · Site de révision de la programmation — <span data-year></span></p>
+      <p class="credits">Contenu inspiré du BOOC EPFL « Introduction à la programmation orientée objet (en Java) ».</p>
+    </div>
+  </footer>
+
+  <script src="../js/site.js"></script>
+</body>
+</html>

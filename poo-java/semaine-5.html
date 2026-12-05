@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semaine 5 · Static & interfaces | CodeLearn</title>
+  <meta name="description" content="Attributs et méthodes statiques, interfaces, relation « se comporte comme », méthodes par défaut Java 8.">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="../index.html">Code<span>Learn</span></a>
+      <nav class="nav-links">
+        <a href="../index.html">Accueil</a>
+        <a href="index.html">POO Java</a>
+        <a href="quiz.html">Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="lesson-layout">
+
+    <aside class="course-nav">
+      <p class="course-nav-title">POO en Java</p>
+      <a href="index.html">📋 Vue d'ensemble</a>
+      <a href="semaine-1.html" data-progress-week="1">1 · Bases de la POO</a>
+      <a href="semaine-2.html" data-progress-week="2">2 · Constructeurs</a>
+      <a href="semaine-3.html" data-progress-week="3">3 · Héritage</a>
+      <a href="semaine-4.html" data-progress-week="4">4 · Polymorphisme</a>
+      <a href="semaine-5.html" class="active" data-progress-week="5">5 · Static &amp; interfaces</a>
+      <a href="semaine-6.html" data-progress-week="6">6 · Exceptions</a>
+      <a href="semaine-7.html" data-progress-week="7">7 · Étude de cas</a>
+      <a href="quiz.html">🎯 Quiz &amp; examen</a>
+    </aside>
+
+    <main class="lesson-content">
+      <nav class="breadcrumb"><a href="index.html">POO Java</a> / Semaine 5</nav>
+      <h1>Semaine 5 — Static &amp; interfaces</h1>
+      <p class="lesson-intro">Les membres de classe (static), puis les interfaces : la réponse de Java à l'absence d'héritage multiple, et le lien « se comporte comme ».</p>
+
+      <h2>1. Attributs statiques</h2>
+      <p>Un attribut d'instance stocke une valeur propre à chaque objet. Mais certaines valeurs sont communes à toutes les instances : l'âge de retraite dans une classe <code>Employe</code>, par exemple. Le stocker dans chaque instance obligerait à tout mettre à jour objet par objet. La solution : une <strong>variable de classe</strong> :</p>
+      <pre class="code"><code>private static int ageRetraite = 65;
+
+// Accès sans instance :
+Employe.ageRetraite = 67;
+
+// Ou via un objet (possible mais non usité) :
+Employe e = new Employe();
+e.ageRetraite = 66;</code></pre>
+      <p>Les variables statiques sont stockées dans une zone mémoire unique liée à la classe, initialisées au chargement du programme, visibles dans toute la classe et héritées par les sous-classes. Un changement est visible pour toutes les instances.</p>
+      <div class="callout tip">
+        <span class="callout-title">✅ Bonne utilisation</span>
+        Représenter des valeurs communes à tous les objets, typiquement des <strong>constantes</strong> : <code>static final</code>. Exemple : <code>Math.PI</code>. À éviter : contourner l'approche orientée objet.
+      </div>
+      <p>Comprendre enfin <code>System.out.println()</code> : <code>System</code> est une classe, <code>out</code> une variable statique de cette classe, et <code>println()</code> une méthode de l'objet <code>PrintStream</code> référencé par <code>out</code>.</p>
+
+      <h2>2. Méthodes statiques</h2>
+      <p>Avec le mot-clé <code>static</code>, une méthode devient une <strong>méthode de classe</strong>, invocable sans instance : <code>NomClasse.methode()</code>.</p>
+      <div class="callout warning">
+        <span class="callout-title">⚠️ Restrictions</span>
+        Dans une méthode statique, il est interdit d'utiliser des membres non statiques de la classe : <code>this</code> et variables d'instance sont proscrits (aucun objet n'est garanti). On peut en revanche appeler d'autres membres statiques, ou créer un objet et utiliser ses méthodes.
+      </div>
+      <p>Utilisations légitimes : constantes (<code>static final</code>), valeurs communes modifiables (rare), méthodes « outils » non attachées à un objet. C'est le cas de <code>Math.sqrt(25)</code>, <code>Math.sin(...)</code> — et de <code>main</code> :</p>
+      <pre class="code"><code>public static void main(String[] args) { ... }</code></pre>
+      <p><code>main</code> doit être statique : aucun objet n'existe avant le démarrage du programme.</p>
+
+      <h2>3. Interfaces</h2>
+      <p>Java ne tolère que l'<strong>héritage simple</strong> (une seule super-classe), pour éviter les ambiguïtés de l'héritage multiple. Pourtant, modéliser un jeu (Joueur, Raquette, Balle, Filet…) où certaines entités sont affichables, d'autres cliquables, dépasse les capacités de l'héritage simple : la seule méthode vraiment commune est <code>evolue()</code>.</p>
+      <p>Une <strong>interface</strong> impose un contenu à des classes sans lien d'héritage. Avant Java 8, elle ne contient que des méthodes abstraites et des constantes :</p>
+      <pre class="code"><code>public interface Interactif {
+    int CONSTANTE = 3;          // implicitement public static final
+    void clic(int x, int y);    // implicitement public abstract
+}
+
+// Implémentation (une classe peut implémenter PLUSIEURS interfaces) :
+public class Balle extends Entite implements Interactif { ... }
+public class A implements B, C { ... }</code></pre>
+      <ul>
+        <li>Les interfaces ne sont <strong>pas instanciables</strong> et n'ont pas de constructeur.</li>
+        <li>Implémenter une interface = donner une définition concrète à toutes ses méthodes abstraites (méthodes publiques obligatoirement : on ne peut qu'élargir les droits d'accès lors d'une redéfinition).</li>
+        <li>Les interfaces peuvent hériter entre elles avec <code>extends</code>.</li>
+        <li>Même entête de méthode abstraite dans deux interfaces : pas d'ambiguïté. Deux constantes de même nom : ambiguïté → il faut préfixer par le nom de l'interface.</li>
+      </ul>
+      <div class="callout info">
+        <span class="callout-title">💡 Trois relations entre classes</span>
+        Composition/délégation : « a-un » (attribut). Héritage : « est-un ». Interfaces : <strong>« se comporte comme »</strong> — c'est la vocation première d'une interface : imposer un contrat de comportement (une Raquette se comporte comme un objet Graphique). Une interface définit un nouveau type : on peut déclarer un tableau de <code>Graphique</code> rempli de Balle, Raquette, Filet.
+      </div>
+
+      <h2>4. Interfaces en Java 8</h2>
+      <p>Depuis Java 8, une interface peut aussi contenir des <strong>méthodes statiques</strong> et des <strong>méthodes avec définition par défaut</strong> :</p>
+      <pre class="code"><code>default void peutDescendre() { ... }</code></pre>
+      <p>Si deux classes implémentant l'interface ont le même comportement pour une méthode, on évite la duplication en la codant une seule fois dans l'interface. Quatre règles gèrent les ambiguïtés :</p>
+      <ol>
+        <li><strong>Les définitions par défaut s'héritent</strong> : une sous-interface hérite des méthodes par défaut de sa super-interface et peut les redéfinir.</li>
+        <li><strong>Une classe n'est plus obligée de redéfinir les méthodes par défaut</strong> — seulement les méthodes abstraites. Cela permet d'ajouter des méthodes à des interfaces déjà publiées (précieux pour l'API Java).</li>
+        <li><strong>Les méthodes de classes ont la préséance</strong> sur les méthodes par défaut des interfaces. On peut néanmoins appeler explicitement celle de l'interface : <code>NomInterface.super.methode()</code>.</li>
+        <li><strong>Deux interfaces en conflit</strong> (même méthode par défaut) : la classe doit lever l'ambiguïté en redéfinissant la méthode (éventuellement en appelant une des deux versions).</li>
+      </ol>
+      <div class="callout info">
+        <span class="callout-title">💡 Interface ou classe abstraite ?</span>
+        Les interfaces ne peuvent pas avoir d'<strong>état</strong> (pas de variables d'instance, pas de constructeur). On utilise une interface pour modéliser un comportement indépendant de l'état, une classe abstraite quand les objets ont un état.
+      </div>
+
+      <details class="quick-check">
+        <summary>❓ Question rapide : pourquoi la méthode main est-elle statique ?</summary>
+        <p>Parce qu'elle est le point de départ du programme : aucun objet n'existe encore, elle doit donc être invocable sans instance. C'est aussi pourquoi l'usage de this y est interdit.</p>
+      </details>
+
+      <div class="callout recap">
+        <span class="callout-title">📌 À retenir</span>
+        <ul>
+          <li><code>static</code> : membre de classe, partagé, accessible sans instance ; pas de <code>this</code> dans une méthode statique.</li>
+          <li>Bons usages : constantes <code>static final</code>, valeurs communes, méthodes outils.</li>
+          <li>Interface : contrat de méthodes, « se comporte comme », implémentation multiple possible.</li>
+          <li>Méthodes d'interface implicitement public abstract ; constantes public static final.</li>
+          <li>Java 8 : méthodes <code>default</code> ; en cas de conflit, la classe tranche.</li>
+        </ul>
+      </div>
+
+      <div class="lesson-actions">
+        <a class="btn btn-primary" href="quiz.html?quiz=s5">🎯 Tester mes connaissances</a>
+        <button class="btn btn-outline" id="mark-complete" data-week="5">Marquer comme terminé</button>
+      </div>
+
+      <nav class="lesson-pager">
+        <a class="pager-link" href="semaine-4.html">← Semaine 4 · Polymorphisme</a>
+        <a class="pager-link" href="semaine-6.html">Semaine 6 · Exceptions →</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>CodeLearn · Site de révision de la programmation — <span data-year></span></p>
+      <p class="credits">Contenu inspiré du BOOC EPFL « Introduction à la programmation orientée objet (en Java) ».</p>
+    </div>
+  </footer>
+
+  <script src="../js/site.js"></script>
+</body>
+</html>

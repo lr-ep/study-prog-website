@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semaine 3 · Héritage | CodeLearn</title>
+  <meta name="description" content="Héritage : relation est-un, extends, protected, spécialisation, constructeurs, introduction au polymorphisme.">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="../index.html">Code<span>Learn</span></a>
+      <nav class="nav-links">
+        <a href="../index.html">Accueil</a>
+        <a href="index.html">POO Java</a>
+        <a href="quiz.html">Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="lesson-layout">
+
+    <aside class="course-nav">
+      <p class="course-nav-title">POO en Java</p>
+      <a href="index.html">📋 Vue d'ensemble</a>
+      <a href="semaine-1.html" data-progress-week="1">1 · Bases de la POO</a>
+      <a href="semaine-2.html" data-progress-week="2">2 · Constructeurs</a>
+      <a href="semaine-3.html" class="active" data-progress-week="3">3 · Héritage</a>
+      <a href="semaine-4.html" data-progress-week="4">4 · Polymorphisme</a>
+      <a href="semaine-5.html" data-progress-week="5">5 · Static &amp; interfaces</a>
+      <a href="semaine-6.html" data-progress-week="6">6 · Exceptions</a>
+      <a href="semaine-7.html" data-progress-week="7">7 · Étude de cas</a>
+      <a href="quiz.html">🎯 Quiz &amp; examen</a>
+    </aside>
+
+    <main class="lesson-content">
+      <nav class="breadcrumb"><a href="index.html">POO Java</a> / Semaine 3</nav>
+      <h1>Semaine 3 — Héritage</h1>
+      <p class="lesson-intro">Comment éviter de dupliquer du code entre des classes qui partagent des caractéristiques ? Grâce à l'héritage : super-classes, sous-classes, spécialisation — et une première rencontre avec le polymorphisme.</p>
+
+      <h2>1. Concepts</h2>
+      <p>Imaginons représenter des personnages de jeu (Guerrier, Voleur…). Tous ont un nom, une durée de vie et une méthode <code>rencontrer</code>. Créer une classe par type dupliquerait beaucoup de code. La solution : une <strong>super-classe</strong> <code>Personnage</code> regroupe le contenu commun ; <code>Guerrier</code> et <code>Voleur</code> sont des <strong>sous-classes</strong>, versions spécifiques et enrichies.</p>
+      <div class="callout info">
+        <span class="callout-title">💡 Relation « est-un »</span>
+        Si C1 hérite de C, alors « C1 est un C » : toute instance de C1 est aussi une instance de C. Un Guerrier hérite de tous les attributs et méthodes de Personnage (sauf les constructeurs), et peut être enrichi (attribut <code>arme</code>) ou spécialisé (redéfinition de <code>rencontrer</code>).
+      </div>
+      <ul>
+        <li>L'héritage est <strong>transitif</strong> et organise les classes en <strong>hiérarchie arborescente</strong> (des plus générales en haut aux plus spécialisées en bas).</li>
+        <li>L'héritage ne doit <strong>jamais</strong> représenter une relation « possède-un » : un Guerrier <em>possède</em> une arme → c'est un attribut (encapsulation).</li>
+      </ul>
+      <pre class="code"><code>class Guerrier extends Personnage {
+    // attributs et méthodes spécifiques
+}</code></pre>
+
+      <h2>2. Droit d'accès protected</h2>
+      <p>La sous-classe <em>dispose</em> des membres privés de la super-classe mais n'y a pas <em>accès</em> (private limite la visibilité à la classe). Le droit <code>protected</code> accorde l'accès aux sous-classes… mais aussi à toutes les classes du même paquetage, ce qui nuit à une bonne encapsulation : <strong>le cours le déconseille</strong>.</p>
+      <div class="table-wrap">
+        <table class="styled">
+          <tr><th>Niveau</th><th>Qui y accède ?</th></tr>
+          <tr><td><code>public</code></td><td>Tous les utilisateurs de la classe</td></tr>
+          <tr><td><code>protected</code></td><td>Sous-classes + classes du même paquetage</td></tr>
+          <tr><td>défaut</td><td>Classes du même paquetage</td></tr>
+          <tr><td><code>private</code></td><td>La classe uniquement</td></tr>
+        </table>
+      </div>
+
+      <h2>3. Spécialisation (redéfinition) et masquage</h2>
+      <p><strong>Redéfinir</strong> une méthode héritée, c'est en fournir une version spécialisée dans la sous-classe (même nom, mêmes paramètres). C'est courant : la méthode de la super-classe est la version <em>générale</em>, celle de la sous-classe la version <em>spécialisée</em>, qui l'emporte.</p>
+      <p>Le <strong>masquage</strong> est la déclaration dans une sous-classe d'un <em>attribut</em> du même nom qu'un attribut hérité : peu courant et source de confusion.</p>
+      <p>Pour désigner un membre masqué ou redéfini (par exemple appeler la version générale avant de la compléter), on utilise <code>super</code> :</p>
+      <pre class="code"><code>@Override
+public void rencontrer(Personnage p) {
+    super.rencontrer(p);    // version générale de Personnage
+    // ... actions spécifiques au Guerrier
+}</code></pre>
+
+      <h2>4. Constructeurs et héritage</h2>
+      <p>La sous-classe hérite d'attributs (parfois privés) qu'elle ne peut pas initialiser elle-même : chaque constructeur de sous-classe appelle donc un constructeur de la super-classe, avec <code>super(...)</code> placé <strong>au tout début</strong> du corps :</p>
+      <pre class="code"><code>public class Carre extends Rectangle {
+    public Carre(double cote) {
+        super(cote, cote);    // initialise la partie Rectangle
+    }
+}</code></pre>
+      <p>Si la super-classe possède un constructeur par défaut, l'appel est implicite ; sinon il doit être explicite. Le cours conseille de toujours déclarer au moins un constructeur par classe et d'effectuer un appel explicite.</p>
+      <div class="callout info">
+        <span class="callout-title">💡 Ordre d'appel des constructeurs</span>
+        Pour C héritant de B héritant de A : la construction d'un C exécute d'abord le constructeur de A (le plus général), puis B, puis C (le plus spécifique). On construit du général vers le particulier.
+      </div>
+
+      <h2>5. Polymorphisme : introduction</h2>
+      <p>Un objet d'une sous-classe hérite du type de sa super-classe : un Guerrier <em>est aussi</em> un Personnage. Quelle version de <code>rencontrer</code> s'exécute quand on appelle la méthode via une variable de type Personnage contenant un Guerrier ?</p>
+      <ul>
+        <li><strong>Résolution statique</strong> : selon le type <em>apparent</em> (celui de la variable) ;</li>
+        <li><strong>Résolution dynamique</strong> : selon le type <em>effectif</em> (celui de l'objet réellement stocké).</li>
+      </ul>
+      <p>Java met en œuvre la <strong>résolution dynamique des liens</strong> : c'est la version spécialisée du Guerrier qui s'exécute. Grâce à ce mécanisme, un même code peut s'exécuter différemment selon la donnée : c'est le <strong>polymorphisme</strong>, approfondi en semaine 4.</p>
+      <pre class="code"><code>Personnage p = new Guerrier(...);
+p.rencontrer(adversaire);    // exécute rencontrer() de Guerrier !</code></pre>
+
+      <details class="quick-check">
+        <summary>❓ Question rapide : l'héritage modélise-t-il « un Guerrier possède une arme » ?</summary>
+        <p>Non ! « possède-un » relève de l'encapsulation : on déclare un attribut <code>arme</code> dans Guerrier. L'héritage exprime uniquement « est-un » (un Guerrier <em>est un</em> Personnage).</p>
+      </details>
+
+      <div class="callout recap">
+        <span class="callout-title">📌 À retenir</span>
+        <ul>
+          <li>Héritage = relation « est-un », avec <code>extends</code> ; transitif ; hiérarchie arborescente.</li>
+          <li><code>protected</code> : accès aux sous-classes et au paquetage — peu recommandé.</li>
+          <li>Redéfinition (méthodes) = spécialisation courante ; masquage (attributs) à éviter.</li>
+          <li><code>super.methode()</code> et <code>super(args)</code> (première ligne du constructeur).</li>
+          <li>Construction du général au spécifique ; Java = résolution dynamique → polymorphisme.</li>
+        </ul>
+      </div>
+
+      <div class="lesson-actions">
+        <a class="btn btn-primary" href="quiz.html?quiz=s3">🎯 Tester mes connaissances</a>
+        <button class="btn btn-outline" id="mark-complete" data-week="3">Marquer comme terminé</button>
+      </div>
+
+      <nav class="lesson-pager">
+        <a class="pager-link" href="semaine-2.html">← Semaine 2 · Constructeurs</a>
+        <a class="pager-link" href="semaine-4.html">Semaine 4 · Polymorphisme →</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>CodeLearn · Site de révision de la programmation — <span data-year></span></p>
+      <p class="credits">Contenu inspiré du BOOC EPFL « Introduction à la programmation orientée objet (en Java) ».</p>
+    </div>
+  </footer>
+
+  <script src="../js/site.js"></script>
+</body>
+</html>

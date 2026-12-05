@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semaine 7 · Étude de cas : la Montre | CodeLearn</title>
+  <meta name="description" content="Étude de cas complète : modélisation, affichage polymorphique, interfaces, copie profonde et copie défensive.">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="../index.html">Code<span>Learn</span></a>
+      <nav class="nav-links">
+        <a href="../index.html">Accueil</a>
+        <a href="index.html">POO Java</a>
+        <a href="quiz.html">Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="lesson-layout">
+
+    <aside class="course-nav">
+      <p class="course-nav-title">POO en Java</p>
+      <a href="index.html">📋 Vue d'ensemble</a>
+      <a href="semaine-1.html" data-progress-week="1">1 · Bases de la POO</a>
+      <a href="semaine-2.html" data-progress-week="2">2 · Constructeurs</a>
+      <a href="semaine-3.html" data-progress-week="3">3 · Héritage</a>
+      <a href="semaine-4.html" data-progress-week="4">4 · Polymorphisme</a>
+      <a href="semaine-5.html" data-progress-week="5">5 · Static &amp; interfaces</a>
+      <a href="semaine-6.html" data-progress-week="6">6 · Exceptions</a>
+      <a href="semaine-7.html" class="active" data-progress-week="7">7 · Étude de cas</a>
+      <a href="quiz.html">🎯 Quiz &amp; examen</a>
+    </aside>
+
+    <main class="lesson-content">
+      <nav class="breadcrumb"><a href="index.html">POO Java</a> / Semaine 7</nav>
+      <h1>Semaine 7 — Étude de cas : la Montre</h1>
+      <p class="lesson-intro">Un problème de conception complet qui mobilise tous les concepts du cours : modélisation, encapsulation, héritage, polymorphisme, interfaces et copie profonde.</p>
+
+      <h2>1. Présentation et modélisation</h2>
+      <p>La donnée du problème se traduit presque mot à mot en conception :</p>
+      <ul>
+        <li>les <strong>entités</strong> (montre, accessoire, mécanisme, produit…) suggèrent les <strong>classes</strong> ;</li>
+        <li>le verbe <strong>« avoir »</strong> suggère une <strong>encapsulation/composition</strong> (attribut) : une montre <em>a</em> un mécanisme et des accessoires ;</li>
+        <li>le verbe <strong>« être »</strong> suggère un <strong>héritage</strong> : un bracelet <em>est un</em> accessoire ;</li>
+        <li>« chacun à sa façon » suggère le <strong>polymorphisme</strong>.</li>
+      </ul>
+      <p>Une super-classe <code>Produit</code> encapsule les éléments communs (le prix) à tous les produits : montres, accessoires, mécanismes. La classe <code>Montre</code> possède un attribut de type <code>Mecanisme</code> et un tableau dynamique d'<code>Accessoire</code>.</p>
+      <div class="callout warning">
+        <span class="callout-title">⚠️ Mécanismes doubles sans héritage multiple</span>
+        Il serait naturel de faire hériter <code>MecanismeDouble</code> des mécanismes analogiques <em>et</em> digitaux — impossible en Java. On le considère d'abord comme un simple <code>Mecanisme</code>, et le comportement « digital » sera apporté par une <strong>interface</strong>.
+      </div>
+
+      <h2>2. La super-classe Produit : abstraction et affichage</h2>
+      <p>Tout produit a un prix calculé à partir d'un prix de base : attribut <code>valeur</code> + méthode polymorphique <code>prix()</code>. Chaque produit s'affiche de façon spécifique : redéfinition de <code>toString()</code>. <code>Produit</code> n'est qu'une abstraction → classe <strong>abstraite</strong>, non instanciable :</p>
+      <pre class="code"><code>public abstract class Produit {
+    protected final double valeur;          // final : fixé une fois pour toutes
+
+    public Produit(double valeur) { this.valeur = valeur; }
+    public Produit() { this(0); }           // surcharge pour valeur par défaut
+
+    public double prix() { return valeur; } // redéfinissable
+
+    @Override
+    public String toString() {
+        return "Prix : " + prix();          // méthode POLYMORPHIQUE, pas l'attribut !
+    }
+}</code></pre>
+      <div class="callout warning">
+        <span class="callout-title">⚠️ Erreur fréquente</span>
+        Dans une méthode polymorphique comme toString(), utiliser directement l'attribut au lieu de la méthode polymorphique <code>prix()</code> empêche l'adaptation au type réel de l'objet.
+      </div>
+
+      <h2>3. Première version : accessoires et montre</h2>
+      <ul>
+        <li><code>Accessoire</code> est aussi une abstraction : classe abstraite, attribut <code>nom</code> (final), constructeur appelant <code>super()</code>. Le prix est simplement la valeur de base (méthode héritée), mais l'affichage est spécifique.</li>
+        <li>Sous-classes concrètes <code>Bracelet</code> et <code>Fermoir</code>, dont les constructeurs ajoutent leur type au nom.</li>
+      </ul>
+      <pre class="code"><code>@Override
+public String toString() {
+    return nom + " (" + super.toString() + ")";
+    // sans super : récursion infinie !
+}</code></pre>
+      <p>La classe <code>Montre</code> : constructeur par défaut créant le tableau vide d'accessoires ; prix = prix de base + somme des accessoires ; affichage utilisant plusieurs méthodes polymorphiques :</p>
+      <pre class="code"><code>@Override
+public double prix() {
+    double total = super.prix();
+    for (Accessoire a : accessoires) total += a.prix();
+    return total;
+}</code></pre>
+
+      <h2>4. Mécanismes et interfaces</h2>
+      <p>Pour éviter de dupliquer le code analogique et digital dans <code>MecanismeDouble</code> : on choisit <code>MecanismeAnalogique</code> comme super-classe, et une <strong>interface</strong> impose les méthodes « digitales » à la fois à <code>MecanismeDigital</code> et à <code>MecanismeDouble</code> (lien fonctionnel explicite, duplication limitée).</p>
+      <p>L'affichage des mécanismes suit un schéma <strong>identique et fixe</strong>, mais intégrant des éléments polymorphiques : une méthode <code>final</code> dans <code>Mecanisme</code> fixe le schéma une fois pour toutes et appelle des méthodes polymorphiques (type de mécanisme — abstraite, cadran, prix). <code>Mecanisme</code> devient donc abstraite.</p>
+      <div class="callout info">
+        <span class="callout-title">💡 Constructeurs des mécanismes</span>
+        Le constructeur initialise l'attribut spécifique (l'heure) et transmet le prix à la super-classe avec <code>super()</code>. La surcharge fournit les valeurs par défaut.
+      </div>
+
+      <h2>5. Copie profonde</h2>
+      <p>Dupliquer un objet à l'identique ne peut pas se faire par affectation (copie de référence). Le constructeur de copie qui affecte champ à champ sans dupliquer les objets référencés réalise une <strong>copie de surface</strong>. Pour obtenir deux objets identiques mais totalement distincts, il faut copier jusqu'au niveau le plus profond : la <strong>copie profonde</strong>.</p>
+      <p>Problème : les constructeurs ne sont <strong>pas polymorphiques</strong>. Copier un <code>MecanismeDigital</code> via un constructeur de <code>Mecanisme</code> perdrait les spécificités digitales. Solution : une <strong>méthode polymorphique</strong> <code>copie()</code>, qui peut elle-même appeler le constructeur de copie de sa classe :</p>
+      <pre class="code"><code>// Dans Montre :
+public Montre(Montre autre) {
+    super(autre);                            // constructeur de copie de la super-classe !
+    this.mecanisme = autre.mecanisme.copie();       // polymorphique
+    for (Accessoire a : autre.accessoires) {
+        this.ajouter(a.copie());
+    }
+}
+
+// Dans la classe abstraite Accessoire :
+public abstract Accessoire copie();
+
+// Dans Bracelet :
+@Override
+public Bracelet copie() { return new Bracelet(this); }
+// types de retour différents mais compatibles : covariance</code></pre>
+      <div class="callout warning">
+        <span class="callout-title">⚠️ Règles de la copie</span>
+        Un constructeur de copie doit toujours appeler le constructeur de copie de la super-classe (sinon le constructeur par défaut s'exécute et les attributs hérités prennent leurs valeurs par défaut). Toutes les super-classes doivent donc avoir un constructeur de copie.
+      </div>
+      <h3>Failles d'encapsulation et copie défensive</h3>
+      <p>Stocker directement dans un attribut une référence passée en paramètre (ex. dans <code>ajouter()</code>) crée une faille : l'extérieur pourrait modifier les objets internes de l'instance. La parade : <strong>toujours copier les objets reçus avant de les stocker</strong> — la <em>copie défensive</em>, qui évite les effets de bord indésirables quand le partage de données n'est pas souhaitable.</p>
+
+      <details class="quick-check">
+        <summary>❓ Question rapide : pourquoi une méthode copie() plutôt qu'un simple constructeur de copie ?</summary>
+        <p>Parce que les constructeurs ne sont pas polymorphiques : pour copier un objet dont le type effectif est une sous-classe (MecanismeDigital, Bracelet…) sans perdre ses spécificités, il faut une méthode polymorphique qui délègue au bon constructeur de copie.</p>
+      </details>
+
+      <div class="callout recap">
+        <span class="callout-title">📌 À retenir</span>
+        <ul>
+          <li>Modélisation : entités → classes, « avoir » → composition, « être » → héritage, « chacun à sa façon » → polymorphisme.</li>
+          <li>Classes abstraites pour les concepts non instanciables (Produit, Accessoire, Mecanisme).</li>
+          <li>Méthodes polymorphiques dans toString() ; super pour éviter la récursion ; final pour fixer un schéma.</li>
+          <li>Interface pour le lien fonctionnel quand l'héritage multiple manque.</li>
+          <li>Copie profonde + méthode de copie polymorphique + copie défensive = encapsulation préservée.</li>
+        </ul>
+      </div>
+
+      <div class="lesson-actions">
+        <a class="btn btn-primary" href="quiz.html?quiz=s7">🎯 Tester mes connaissances</a>
+        <a class="btn btn-outline" href="quiz.html?quiz=final">🎓 Passer l'examen final</a>
+        <button class="btn btn-outline" id="mark-complete" data-week="7">Marquer comme terminé</button>
+      </div>
+
+      <nav class="lesson-pager">
+        <a class="pager-link" href="semaine-6.html">← Semaine 6 · Exceptions</a>
+        <a class="pager-link disabled" href="#">Suivant →</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>CodeLearn · Site de révision de la programmation — <span data-year></span></p>
+      <p class="credits">Contenu inspiré du BOOC EPFL « Introduction à la programmation orientée objet (en Java) ».</p>
+    </div>
+  </footer>
+
+  <script src="../js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page introuvable | CodeLearn</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { min-height: 100vh; display: flex; flex-direction: column; }
+    .err { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; padding: 40px 20px; }
+    .err h1 { font-size: 4rem; color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="err">
+    <div>
+      <h1>404</h1>
+      <h2>Oups ! Cette page n'existe pas.</h2>
+      <p style="color:var(--muted);margin:10px 0 24px;">Elle a peut-être été déplacée ou supprimée.</p>
+      <a class="btn btn-primary" id="home-link" href="index.html">← Retour à l'accueil</a>
+    </div>
+  </div>
+  <script>
+    // Calcule le chemin relatif vers la racine, quelle que soit la profondeur de l'URL
+    // (compatible avec les GitHub Pages de projet : utilisateur.github.io/depot/...)
+    (function () {
+      var parts = window.location.pathname.split("/").filter(Boolean);
+      var last = parts[parts.length - 1] || "";
+      var depth = last.indexOf(".") !== -1 ? parts.length - 1 : parts.length;
+      if (depth > 0) {
+        document.getElementById("home-link").href = new Array(depth + 1).join("../") + "index.html";
+      }
+    })();
+  </script>
+</body>
+</html>

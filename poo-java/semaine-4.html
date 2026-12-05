@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semaine 4 · Polymorphisme & abstraction | CodeLearn</title>
+  <meta name="description" content="Classes et méthodes abstraites, classe Object, surcharge vs redéfinition, méthode equals, modificateur final.">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="../index.html">Code<span>Learn</span></a>
+      <nav class="nav-links">
+        <a href="../index.html">Accueil</a>
+        <a href="index.html">POO Java</a>
+        <a href="quiz.html">Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="lesson-layout">
+
+    <aside class="course-nav">
+      <p class="course-nav-title">POO en Java</p>
+      <a href="index.html">📋 Vue d'ensemble</a>
+      <a href="semaine-1.html" data-progress-week="1">1 · Bases de la POO</a>
+      <a href="semaine-2.html" data-progress-week="2">2 · Constructeurs</a>
+      <a href="semaine-3.html" data-progress-week="3">3 · Héritage</a>
+      <a href="semaine-4.html" class="active" data-progress-week="4">4 · Polymorphisme</a>
+      <a href="semaine-5.html" data-progress-week="5">5 · Static &amp; interfaces</a>
+      <a href="semaine-6.html" data-progress-week="6">6 · Exceptions</a>
+      <a href="semaine-7.html" data-progress-week="7">7 · Étude de cas</a>
+      <a href="quiz.html">🎯 Quiz &amp; examen</a>
+    </aside>
+
+    <main class="lesson-content">
+      <nav class="breadcrumb"><a href="index.html">POO Java</a> / Semaine 4</nav>
+      <h1>Semaine 4 — Polymorphisme &amp; abstraction</h1>
+      <p class="lesson-intro">Méthodes et classes abstraites, super-classe Object, surcharge vs redéfinition, contrat de equals() et modificateur final.</p>
+
+      <h2>1. Méthodes abstraites</h2>
+      <p>Au sommet d'une hiérarchie, il est parfois impossible de définir une méthode générale qui devra pourtant exister partout : difficile de calculer la surface d'une <code>FigureFermee</code> quelconque ! La solution : une <strong>méthode abstraite</strong>, sans corps :</p>
+      <pre class="code"><code>public abstract double surface();</code></pre>
+      <p>Elle impose à toute sous-classe que l'on souhaite instancier de fournir une définition concrète (redéfinition).</p>
+
+      <h2>2. Classes abstraites</h2>
+      <p>Toute classe possédant au moins une méthode abstraite (même héritée) est automatiquement une <strong>classe abstraite</strong> : elle doit être précédée de <code>abstract</code> et devient <strong>non instanciable</strong>. Elle définit des concepts génériques trop abstraits pour être codés en toute généralité.</p>
+      <pre class="code"><code>public abstract class Forme { ... }</code></pre>
+      <div class="callout info">
+        <span class="callout-title">💡 Héritage des méthodes abstraites</span>
+        Une sous-classe dérivant (directement ou non) d'une classe abstraite doit redéfinir <em>toutes</em> les méthodes abstraites héritées pour devenir instanciable. Exemple : <code>Cercle</code> redéfinit <code>surface()</code> → instanciable ; <code>Polygone</code> ne le fait pas → reste abstraite.
+      </div>
+
+      <h2>3. Compléments : constructeurs et classe Object</h2>
+      <p>Un constructeur initialise l'instance courante : il est par essence <strong>non polymorphique</strong>. Invoquer des méthodes polymorphiques dans un constructeur est fortement déconseillé : elles s'exécuteraient avant la fin de l'initialisation, avec des valeurs non définitives.</p>
+      <p>Tout type évolué est une sous-classe de la super-classe universelle <strong>Object</strong> (lien automatique). Elle fournit des méthodes par défaut qu'on redéfinit souvent :</p>
+      <ul>
+        <li><code>toString()</code> : par défaut n'affiche que la référence (<code>@6d06d69c</code>) ;</li>
+        <li><code>equals()</code> : par défaut compare les références avec <code>==</code>.</li>
+      </ul>
+
+      <h2>4. Surcharge vs redéfinition</h2>
+      <div class="table-wrap">
+        <table class="styled">
+          <tr><th></th><th>Surcharge (overloading)</th><th>Redéfinition (overriding)</th></tr>
+          <tr><td>Où ?</td><td>Dans la même classe</td><td>Dans une sous-classe (méthode héritée)</td></tr>
+          <tr><td>Signature</td><td>Même nom, paramètres différents</td><td>Même nom, mêmes paramètres, type de retour compatible</td></tr>
+          <tr><td>Polymorphique ?</td><td>Non</td><td>Oui</td></tr>
+        </table>
+      </div>
+      <p>Pour les types évolués, le type de retour d'une redéfinition peut être une sous-classe du type de retour hérité (ex. une méthode retournant A peut être redéfinie pour retourner B si B hérite de A).</p>
+
+      <h2>5. La méthode equals()</h2>
+      <p>La classe Object ne connaissant pas ses sous-classes, son <code>equals</code> prend un argument de type <code>Object</code>. La redéfinition doit respecter cette contrainte et plusieurs conditions : <strong>symétrie</strong> (si a.equals(b) alors b.equals(a)), <strong>transitivité</strong>, et <strong>retourner false pour null</strong>.</p>
+      <pre class="code"><code>@Override
+public boolean equals(Object o) {
+    if (o == null) return false;                 // 1. null ?
+    if (!(o instanceof Rectangle)) return false; // 2. même type ?
+    Rectangle r = (Rectangle) o;                 // 3. transtypage
+    return this.largeur == r.largeur &amp;&amp; this.hauteur == r.hauteur;
+}</code></pre>
+
+      <h2>6. Le modificateur final</h2>
+      <h3>Méthodes finales</h3>
+      <p>Une méthode <code>final</code> ne peut pas être redéfinie : son comportement est fixé une fois pour toutes pour toutes les sous-classes.</p>
+      <h3>Classes finales</h3>
+      <p>Une classe <code>final</code> ne peut pas avoir de sous-classe. C'est le cas de <code>String</code> : personne ne peut créer une sous-classe au comportement différent, ce qui garantirait un comportement bien défini et connu de tous.</p>
+      <h3>Variables finales</h3>
+      <p>Une variable <code>final</code> ne peut être affectée qu'une seule fois (variables locales, attributs, paramètres). Un attribut final reçoit sa valeur soit à la déclaration, soit dans le constructeur — pas les deux ; avec plusieurs constructeurs, chacun doit l'initialiser.</p>
+      <div class="callout warning">
+        <span class="callout-title">⚠️ final ≠ non modifiable pour un objet</span>
+        Si une variable finale contient la référence d'un objet, on ne peut pas lui affecter un autre objet… mais l'objet référencé reste modifiable via ses méthodes (<code>c.setValeur(...)</code>).
+      </div>
+
+      <details class="quick-check">
+        <summary>❓ Question rapide : quelle différence entre surcharge et redéfinition ?</summary>
+        <p>La surcharge déclare plusieurs méthodes du même nom avec des paramètres différents dans une même classe. La redéfinition fournit dans une sous-classe une nouvelle version d'une méthode héritée, avec exactement la même signature : elle est polymorphique.</p>
+      </details>
+
+      <div class="callout recap">
+        <span class="callout-title">📌 À retenir</span>
+        <ul>
+          <li>Méthode abstraite : <code>abstract</code>, sans corps ; classe abstraite : non instanciable.</li>
+          <li>Toute sous-classe instanciable redéfinit toutes les méthodes abstraites héritées.</li>
+          <li>Object est la racine universelle : toString() et equals() à redéfinir.</li>
+          <li>equals() : null → false, vérification du type, transtypage, comparaison des attributs.</li>
+          <li>final : méthode non redéfinissable, classe non héritable, variable affectée une seule fois.</li>
+        </ul>
+      </div>
+
+      <div class="lesson-actions">
+        <a class="btn btn-primary" href="quiz.html?quiz=s4">🎯 Tester mes connaissances</a>
+        <button class="btn btn-outline" id="mark-complete" data-week="4">Marquer comme terminé</button>
+      </div>
+
+      <nav class="lesson-pager">
+        <a class="pager-link" href="semaine-3.html">← Semaine 3 · Héritage</a>
+        <a class="pager-link" href="semaine-5.html">Semaine 5 · Static &amp; interfaces →</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>CodeLearn · Site de révision de la programmation — <span data-year></span></p>
+      <p class="credits">Contenu inspiré du BOOC EPFL « Introduction à la programmation orientée objet (en Java) ».</p>
+    </div>
+  </footer>
+
+  <script src="../js/site.js"></script>
+</body>
+</html>

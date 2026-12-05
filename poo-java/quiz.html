@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz · POO en Java | CodeLearn</title>
+  <meta name="description" content="Quiz interactifs de programmation orientée objet en Java : correction immédiate et explications.">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="../index.html">Code<span>Learn</span></a>
+      <nav class="nav-links">
+        <a href="../index.html">Accueil</a>
+        <a href="index.html">POO Java</a>
+        <a href="quiz.html">Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="lesson-layout">
+
+    <aside class="course-nav">
+      <p class="course-nav-title">POO en Java</p>
+      <a href="index.html">📋 Vue d'ensemble</a>
+      <a href="semaine-1.html" data-progress-week="1">1 · Bases de la POO</a>
+      <a href="semaine-2.html" data-progress-week="2">2 · Constructeurs</a>
+      <a href="semaine-3.html" data-progress-week="3">3 · Héritage</a>
+      <a href="semaine-4.html" data-progress-week="4">4 · Polymorphisme</a>
+      <a href="semaine-5.html" data-progress-week="5">5 · Static &amp; interfaces</a>
+      <a href="semaine-6.html" data-progress-week="6">6 · Exceptions</a>
+      <a href="semaine-7.html" data-progress-week="7">7 · Étude de cas</a>
+      <a href="quiz.html" class="active">🎯 Quiz &amp; examen</a>
+    </aside>
+
+    <main class="lesson-content">
+      <nav class="breadcrumb"><a href="index.html">POO Java</a> / Quiz</nav>
+      <h1>🎯 Quiz — POO en Java</h1>
+      <p class="lesson-intro">Choisissez un quiz pour tester vos connaissances. Chaque réponse est corrigée immédiatement avec une explication. Vos meilleurs scores sont conservés dans votre navigateur.</p>
+      <div id="quiz-app">
+        <p>Chargement des quiz… (JavaScript requis)</p>
+      </div>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>CodeLearn · Site de révision de la programmation — <span data-year></span></p>
+      <p class="credits">Contenu inspiré du BOOC EPFL « Introduction à la programmation orientée objet (en Java) ».</p>
+    </div>
+  </footer>
+
+  <script src="../js/quiz-engine.js"></script>
+  <script src="../js/quizzes/poo-java.js"></script>
+  <script src="../js/site.js"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var id = params.get("quiz");
+      var quiz = null;
+      for (var i = 0; i < POO_JAVA_QUIZZES.length; i++) {
+        if (POO_JAVA_QUIZZES[i].id === id) { quiz = POO_JAVA_QUIZZES[i]; break; }
+      }
+      if (quiz) {
+        CodeLearnQuiz.startQuiz("quiz-app", quiz, POO_JAVA_QUIZZES);
+      } else {
+        CodeLearnQuiz.renderMenu("quiz-app", POO_JAVA_QUIZZES);
+      }
+    })();
+  </script>
+</body>
+</html>

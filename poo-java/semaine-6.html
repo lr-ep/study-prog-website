@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semaine 6 · Gestion des exceptions | CodeLearn</title>
+  <meta name="description" content="Exceptions en Java : throw, try, catch, finally, checked/unchecked, relancement, exceptions personnalisées.">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="../index.html">Code<span>Learn</span></a>
+      <nav class="nav-links">
+        <a href="../index.html">Accueil</a>
+        <a href="index.html">POO Java</a>
+        <a href="quiz.html">Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="lesson-layout">
+
+    <aside class="course-nav">
+      <p class="course-nav-title">POO en Java</p>
+      <a href="index.html">📋 Vue d'ensemble</a>
+      <a href="semaine-1.html" data-progress-week="1">1 · Bases de la POO</a>
+      <a href="semaine-2.html" data-progress-week="2">2 · Constructeurs</a>
+      <a href="semaine-3.html" data-progress-week="3">3 · Héritage</a>
+      <a href="semaine-4.html" data-progress-week="4">4 · Polymorphisme</a>
+      <a href="semaine-5.html" data-progress-week="5">5 · Static &amp; interfaces</a>
+      <a href="semaine-6.html" class="active" data-progress-week="6">6 · Exceptions</a>
+      <a href="semaine-7.html" data-progress-week="7">7 · Étude de cas</a>
+      <a href="quiz.html">🎯 Quiz &amp; examen</a>
+    </aside>
+
+    <main class="lesson-content">
+      <nav class="breadcrumb"><a href="index.html">POO Java</a> / Semaine 6</nav>
+      <h1>Semaine 6 — Gestion des exceptions</h1>
+      <p class="lesson-intro">Comment gérer proprement les situations d'erreur ? Une erreur détectée dans une partie du programme peut être traitée dans une autre partie, grâce aux exceptions.</p>
+
+      <h2>1. Introduction</h2>
+      <p>Exemple : afficher l'inverse de températures stockées dans un tableau. La méthode de division découvre une température nulle (division par zéro)… mais elle ne sait pas dans quel contexte elle est appelée : faut-il arrêter le programme, ou redemander des mesures ? Seule la méthode <code>main</code> peut juger de la gravité et décider de la réparation.</p>
+      <p>Le système de gestion des exceptions permet qu'une <strong>erreur détectée quelque part soit gérée ailleurs</strong> :</p>
+      <ul>
+        <li>une <strong>exception</strong> est un objet (type prédéfini <code>Exception</code>) dédié à la gestion d'erreurs ;</li>
+        <li>la méthode qui détecte l'erreur crée l'objet et le <strong>lance</strong> ;</li>
+        <li>l'objet se <strong>propage automatiquement</strong> aux méthodes appelantes ;</li>
+        <li>celles-ci peuvent l'<strong>attraper</strong> pour traiter l'erreur ;</li>
+        <li>une exception lancée et jamais attrapée provoque l'<strong>arrêt du programme</strong>.</li>
+      </ul>
+      <p>Quatre mécanismes, quatre mots-clés : <code>throw</code> (lancer), <code>try</code> (zone réceptive), <code>catch</code> (attraper/traiter), <code>finally</code> (faire le ménage). Avantages : code normal séparé du code d'erreur, lisibilité et robustesse améliorées.</p>
+
+      <h2>2. Types d'exceptions</h2>
+      <pre class="code"><code>Throwable
+├── Error          // erreurs fatales (mémoire…) : arrêt du programme
+└── Exception
+    ├── « checked exceptions »    // obligatoirement traitées ou déclarées
+    └── RuntimeException…         // « unchecked » : traitement non imposé</code></pre>
+      <p>La classe <code>Throwable</code> offre <code>getMessage()</code> (message d'erreur donné au constructeur) et <code>printStackTrace()</code> (trace des appels). Les <strong>unchecked</strong> (RuntimeException, Error) correspondent typiquement à des erreurs de programmation évitables : imposer leur traitement serait trop lourd. Les <strong>checked</strong> modélisent des situations anormales liées aux conditions d'utilisation (fichier inexistant, entrées incorrectes…).</p>
+
+      <h2>3. Syntaxe</h2>
+      <h3>Lancer</h3>
+      <pre class="code"><code>throw new Exception("message d'erreur");</code></pre>
+      <p><code>Exception</code> peut être remplacé par n'importe laquelle de ses sous-classes.</p>
+      <h3>Essayer, attraper, nettoyer</h3>
+      <pre class="code"><code>try {
+    // instructions susceptibles de lancer une exception
+    double inverse = division(t, 0);
+} catch (ArithmeticException e) {
+    // traitement spécifique à ce type
+} catch (Exception e) {          // toujours en DERNIER (le plus général)
+    // traitement générique
+} finally {
+    // toujours exécuté : « faire le ménage » (fermer un fichier…)
+}</code></pre>
+      <ul>
+        <li>Si une instruction du <code>try</code> lance une exception, l'exécution saute au <code>catch</code> correspondant au type lancé ; un seul catch s'exécute, puis le programme continue après les blocs.</li>
+        <li>Sans exception, les catch sont ignorés.</li>
+        <li><strong>Ordonner les catch du plus spécifique au plus général</strong>, sinon le programme ne compile pas.</li>
+        <li><code>finally</code> est exécuté dans tous les cas : exception traitée ou non, retour dans le try, exception non interceptée.</li>
+      </ul>
+
+      <h2>4. Compléments</h2>
+      <h3>Relancement (traitement partiel)</h3>
+      <p>Une méthode intermédiaire peut attraper l'exception, lui ajouter des informations utiles (ex. l'indice du tableau concerné) puis la relancer :</p>
+      <pre class="code"><code>try {
+    inverse = division(t);
+} catch (Exception e) {
+    System.out.println("Problème à l'indice " + i);
+    throw new Exception("Erreur à l'indice " + i);   // exception plus informée
+}</code></pre>
+      <h3>Traiter ou déclarer</h3>
+      <p>Si une méthode m_1 appelle m_2 qui peut lancer une <strong>checked exception</strong> de type T, m_1 doit soit la traiter (try/catch), soit la déclarer dans son entête — sinon le programme ne compile pas :</p>
+      <pre class="code"><code>public void exampleMethod() throws IOException, Exception { ... }</code></pre>
+      <h3>Exceptions personnalisées</h3>
+      <p>Utilisez toujours l'exception la plus spécifique de l'API. Si besoin, créez la vôtre par simple héritage, avec deux constructeurs pour préserver <code>getMessage()</code> :</p>
+      <pre class="code"><code>public class TemperatureException extends Exception {
+    public TemperatureException() {
+        super("Température invalide");              // message par défaut
+    }
+    public TemperatureException(String message) {
+        super(message);
+    }
+}</code></pre>
+      <div class="callout tip">
+        <span class="callout-title">✅ Recommandation</span>
+        Le mécanisme des exceptions est puissant mais a un coût : limitez-le aux situations où il s'impose. Si une méthode peut réparer elle-même l'erreur, qu'elle le fasse sans exception.
+      </div>
+
+      <details class="quick-check">
+        <summary>❓ Question rapide : quelle différence entre throw et throws ?</summary>
+        <p><code>throw</code> lance effectivement un objet exception dans le corps d'une méthode (<code>throw new Exception(...)</code>). <code>throws</code> déclare dans l'entête qu'une méthode est susceptible de lancer certaines exceptions (<code>void m() throws IOException</code>).</p>
+      </details>
+
+      <div class="callout recap">
+        <span class="callout-title">📌 À retenir</span>
+        <ul>
+          <li>throw lance, try encadre, catch traite, finally nettoie (toujours exécuté).</li>
+          <li>Throwable → Error / Exception ; checked = traiter ou déclarer ; RuntimeException = unchecked.</li>
+          <li>Catch ordonnés du plus spécifique au plus général.</li>
+          <li>Relancement = traitement partiel avec enrichissement de l'exception.</li>
+          <li>Exception personnalisée : héritage + deux constructeurs.</li>
+        </ul>
+      </div>
+
+      <div class="lesson-actions">
+        <a class="btn btn-primary" href="quiz.html?quiz=s6">🎯 Tester mes connaissances</a>
+        <button class="btn btn-outline" id="mark-complete" data-week="6">Marquer comme terminé</button>
+      </div>
+
+      <nav class="lesson-pager">
+        <a class="pager-link" href="semaine-5.html">← Semaine 5 · Static &amp; interfaces</a>
+        <a class="pager-link" href="semaine-7.html">Semaine 7 · Étude de cas →</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>CodeLearn · Site de révision de la programmation — <span data-year></span></p>
+      <p class="credits">Contenu inspiré du BOOC EPFL « Introduction à la programmation orientée objet (en Java) ».</p>
+    </div>
+  </footer>
+
+  <script src="../js/site.js"></script>
+</body>
+</html>

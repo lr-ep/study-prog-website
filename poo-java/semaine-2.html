@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semaine 2 · Constructeurs | CodeLearn</title>
+  <meta name="description" content="Constructeurs, constructeur par défaut, constructeur de copie, fin de vie, affichage et comparaison d'objets.">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="../index.html">Code<span>Learn</span></a>
+      <nav class="nav-links">
+        <a href="../index.html">Accueil</a>
+        <a href="index.html">POO Java</a>
+        <a href="quiz.html">Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="lesson-layout">
+
+    <aside class="course-nav">
+      <p class="course-nav-title">POO en Java</p>
+      <a href="index.html">📋 Vue d'ensemble</a>
+      <a href="semaine-1.html" data-progress-week="1">1 · Bases de la POO</a>
+      <a href="semaine-2.html" class="active" data-progress-week="2">2 · Constructeurs</a>
+      <a href="semaine-3.html" data-progress-week="3">3 · Héritage</a>
+      <a href="semaine-4.html" data-progress-week="4">4 · Polymorphisme</a>
+      <a href="semaine-5.html" data-progress-week="5">5 · Static &amp; interfaces</a>
+      <a href="semaine-6.html" data-progress-week="6">6 · Exceptions</a>
+      <a href="semaine-7.html" data-progress-week="7">7 · Étude de cas</a>
+      <a href="quiz.html">🎯 Quiz &amp; examen</a>
+    </aside>
+
+    <main class="lesson-content">
+      <nav class="breadcrumb"><a href="index.html">POO Java</a> / Semaine 2</nav>
+      <h1>Semaine 2 — Constructeurs</h1>
+      <p class="lesson-intro">Comment initialiser correctement un objet à sa création ? Constructeurs, constructeur par défaut, constructeur de copie — puis fin de vie, affectation, affichage et comparaison d'objets.</p>
+
+      <h2>1. Pourquoi des constructeurs ?</h2>
+      <p>Initialiser les attributs après coup avec des setters est une mauvaise solution dans le cas général : il faut un setter par attribut, l'utilisateur risque d'en oublier, et l'objet peut exister un instant dans un état incohérent. La bonne solution : une <strong>méthode dédiée à l'initialisation, invoquée systématiquement à la création</strong> — c'est le constructeur.</p>
+
+      <h2>2. Les constructeurs</h2>
+      <p>Un constructeur est une méthode à invoquer lors de la déclaration d'un objet, chargée des opérations de début de vie (dont l'initialisation des attributs). Particularités :</p>
+      <ul>
+        <li>il n'a <strong>pas de type de retour</strong> (pas même <code>void</code>) ;</li>
+        <li>il porte le <strong>même nom que la classe</strong> ;</li>
+        <li>il peut être <strong>surchargé</strong> (plusieurs constructeurs avec des paramètres différents).</li>
+      </ul>
+      <pre class="code"><code>public class Rectangle {
+    private double largeur;
+    private double hauteur;
+
+    public Rectangle(double real, double imaginary) {
+        largeur = real;
+        hauteur = imaginary;
+    }
+}
+
+// Déclaration + initialisation :
+Rectangle r = new Rectangle(5.0, 4.0);</code></pre>
+
+      <h2>3. Constructeur par défaut</h2>
+      <p>Le <strong>constructeur par défaut</strong> est un constructeur sans paramètre. Si aucun constructeur n'est spécifié, le compilateur génère automatiquement une version minimale (le « constructeur par défaut par défaut ») qui initialise les attributs à 0, 0.0, false et null.</p>
+      <div class="callout warning">
+        <span class="callout-title">⚠️ Règle importante</span>
+        Dès qu'<em>un</em> constructeur est explicitement déclaré (même avec paramètres), le constructeur par défaut du compilateur n'est plus fourni. <code>new Rectangle()</code> devient alors illicite si aucun constructeur sans paramètre n'est écrit. C'est une bonne chose : l'utilisateur est obligé d'initialiser explicitement ses objets.
+      </div>
+      <pre class="code"><code>// Variante A : aucun constructeur → constructeur par défaut du compilateur (attributs à 0.0)
+// Variante B : public Rectangle() { largeur = 0.0; hauteur = 0.0; }
+// Variante C : public Rectangle(double l, double h) { ... } → plus de new Rectangle() possible</code></pre>
+
+      <h3>Appeler un autre constructeur</h3>
+      <pre class="code"><code>public Rectangle() {
+    this(0.0, 0.0);    // appelle le constructeur à deux paramètres
+}
+
+public Rectangle(double l, double h) {
+    largeur = l;
+    hauteur = h;
+}</code></pre>
+      <p>Deux règles : un seul appel possible, et il doit être la <strong>toute première ligne</strong> du constructeur.</p>
+      <div class="callout info">
+        <span class="callout-title">💡 Initialisation par défaut des attributs</span>
+        Java permet d'affecter une valeur directement à la déclaration (<code>private int x = 3;</code>), mais il est conseillé d'affecter les valeurs dans les constructeurs : on voit alors en un seul endroit toutes les intentions d'initialisation.
+      </div>
+
+      <h2>4. Constructeur de copie</h2>
+      <p>Pour créer une copie distincte d'une instance, on utilise un <strong>constructeur de copie</strong> qui prend l'instance à copier en argument. Contrairement à d'autres langages, Java ne le fournit pas : il faut l'écrire, en affectant champ à champ les attributs.</p>
+      <pre class="code"><code>public Rectangle(Rectangle autre) {
+    this.largeur = autre.largeur;
+    this.hauteur = autre.hauteur;
+}
+
+Rectangle r1 = new Rectangle(5.0, 4.0);
+Rectangle r2 = new Rectangle(r1);    // r2 est une copie distincte de r1</code></pre>
+
+      <h2>5. Fin de vie des objets</h2>
+      <p>Un objet est en fin de vie quand le programme n'en a plus besoin (référence plus utilisée). En Java, pas de libération manuelle : un <strong>ramasse-miettes</strong> (garbage collector) est lancé périodiquement et libère la mémoire des objets inutilisés.</p>
+
+      <h2>6. Affectation, affichage, comparaison</h2>
+      <h3>Affectation</h3>
+      <pre class="code"><code>Rectangle r1 = new Rectangle(5.0, 4.0);
+Rectangle r2 = r1;    // seule la RÉFÉRENCE est copiée : r1 et r2 désignent le même objet !</code></pre>
+      <p>Modifier un attribut via r1 sera visible via r2. Pour une copie distincte : constructeur de copie ou méthode <code>clone()</code> (approfondi en semaine 7).</p>
+
+      <h3>Affichage : toString()</h3>
+      <p><code>println</code> n'affiche par défaut que la référence. On redéfinit donc :</p>
+      <pre class="code"><code>public String toString() {
+    return "Rectangle [largeur=" + largeur + ", hauteur=" + hauteur + "]";
+}</code></pre>
+
+      <h3>Comparaison : equals()</h3>
+      <p><code>==</code> ne compare que les références. On écrit donc une méthode <code>equals</code> : on vérifie d'abord que l'argument n'est pas <code>null</code>, puis on compare champ à champ les attributs.</p>
+      <pre class="code"><code>public boolean equals(Rectangle r) {
+    if (r == null) return false;
+    return this.largeur == r.largeur &amp;&amp; this.hauteur == r.hauteur;
+}</code></pre>
+
+      <details class="quick-check">
+        <summary>❓ Question rapide : après <code>Rectangle r2 = r1;</code>, que se passe-t-il si l'on modifie r1 ?</summary>
+        <p>r2 « change » aussi : l'affectation n'a copié que la référence, les deux variables désignent le même objet en mémoire. Pour obtenir deux objets distincts, il faut un constructeur de copie.</p>
+      </details>
+
+      <div class="callout recap">
+        <span class="callout-title">📌 À retenir</span>
+        <ul>
+          <li>Constructeur : même nom que la classe, pas de type de retour, surchargeable.</li>
+          <li>Le constructeur par défaut du compilateur disparaît dès qu'un constructeur est déclaré.</li>
+          <li><code>this(...)</code> appelle un autre constructeur (première ligne uniquement).</li>
+          <li>Le constructeur de copie n'est pas fourni par Java : il faut l'écrire.</li>
+          <li>Affectation = copie de référence. Affichage → <code>toString()</code>. Comparaison → <code>equals()</code>.</li>
+        </ul>
+      </div>
+
+      <div class="lesson-actions">
+        <a class="btn btn-primary" href="quiz.html?quiz=s2">🎯 Tester mes connaissances</a>
+        <button class="btn btn-outline" id="mark-complete" data-week="2">Marquer comme terminé</button>
+      </div>
+
+      <nav class="lesson-pager">
+        <a class="pager-link" href="semaine-1.html">← Semaine 1 · Bases de la POO</a>
+        <a class="pager-link" href="semaine-3.html">Semaine 3 · Héritage →</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>CodeLearn · Site de révision de la programmation — <span data-year></span></p>
+      <p class="credits">Contenu inspiré du BOOC EPFL « Introduction à la programmation orientée objet (en Java) ».</p>
+    </div>
+  </footer>
+
+  <script src="../js/site.js"></script>
+</body>
+</html>
